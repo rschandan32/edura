@@ -1,0 +1,220 @@
+<div th:fragment="authModals">
+
+	<!-- Signup Modal -->
+	<div class="modal fade" id="signupModal" tabindex="-1"
+		aria-labelledby="signupModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<!-- Header -->
+				<div class="modal-header">
+					<div class="w-100">
+						<h5 class="modal-title" id="signupModalLabel">Email
+							Verification</h5>
+
+						<!-- ❗ Error message on next line -->
+						<small id="signupErrorMsg" class="text-danger fw-bold"
+							style="display: none;"></small>
+					</div>
+
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+
+				<!-- Body -->
+				<div class="modal-body">
+					<form id="signupForm">
+						<!-- Email -->
+						<div class="mb-3">
+							<label for="email" class="form-label">Email address</label>
+							<div class="input-group">
+								<input type="email" class="form-control" id="emailReg"
+									placeholder="Enter your email" required>
+								<button type="button" class="btn btn-outline-primary"
+									id="sendOtpBtnReg" onclick="validateOTP('1');"  >Send OTP</button>
+							</div>
+						</div>
+						<!-- OTP -->
+						<div class="mb-3" id="otpInputGroupReg" style="display: none;">
+							<label for="otp" class="form-label">Enter OTP</label> <input
+								type="text" class="form-control" id="otpInputReg"
+								placeholder="Enter OTP" required>
+						</div>
+						<!-- Submit -->
+						<input type="button" class="btn btn-primary w-100" onclick="loginbyOTP(1);" value="Verify & Register"/>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Sign In Modal -->
+	<div class="modal fade" id="signinModal" tabindex="-1"
+		aria-labelledby="signinModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="w-100">
+						<h5 class="modal-title" id="signinModalLabel">Sign In</h5>
+
+						<!-- ❗ Error message on next line -->
+						<small id="loginErrorMsg" class="text-danger fw-bold"
+							style="display: none;"></small>
+					</div>
+
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+				
+				
+				
+				<div class="modal-body">
+					<!-- Tabs for Login Type -->
+					<ul class="nav nav-tabs mb-3" id="loginTab" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active" id="byPass-tab"
+								data-bs-toggle="tab" data-bs-target="#byPass" type="button"
+								role="tab">Email & Password</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" id="byOTP-tab" data-bs-toggle="tab"
+								data-bs-target="#byOTP" type="button" role="tab">Login
+								with OTP</button>
+						</li>
+					</ul>
+					<div class="tab-content">
+						<!-- Email and Password Form -->
+						<div class="tab-pane fade show active" id="byPass" role="tabpanel">
+							<form>
+								<div class="mb-3">
+									<label for="signinEmail" class="form-label">Email
+										address</label> <input type="email" class="form-control"
+										id="signinEmail" required>
+								</div>
+								<div class="mb-3">
+									<label for="signinPassword" class="form-label">Password</label>
+									<input type="password" class="form-control" id="signinPassword"
+										required>
+								</div>
+								<!-- <button type="submit" class="btn btn-primary w-100">Sign In</button> -->
+								<input type="button" class="btn btn-primary" onclick="loginbyOTP(3);"  value="Sign In" />
+							</form>
+						</div>
+						<!-- OTP Form -->
+						<div class="tab-pane fade" id="byOTP" role="tabpanel">
+							<form>
+								<div class="mb-3">
+									<label for="email" class="form-label">Email address</label>
+									<div class="input-group">
+										<input type="email" class="form-control" id="emailLogin"
+											placeholder="Enter your email" required>
+										<button type="button" class="btn btn-outline-primary"
+											id="sendOtpBtn" onclick="validateOTP('2');">Send OTP</button>
+									</div>
+								</div>
+								<!-- OTP -->
+								<div class="mb-3" id="otpInputGroupLogin" style="display: none;">
+									<label for="otpInput" class="form-label">OTP</label> <input
+										type="text" class="form-control" id="otpInputLogin" maxlength="6"
+										placeholder="Enter the OTP">
+								</div>
+								<div class="mb-3 d-grid" id="verifyOtpBtnGroup"
+									style="display: none;">
+									<input type="button" class="btn btn-primary" onclick="loginbyOTP(2);"  value="Verify & Sign In" />
+										
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	
+	
+	<!-- Unified Verify + Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="paymentModalLabel">#Pay & Join</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Course Info -->
+        <div class="text-center mb-3">
+          <h6>Course ID: <span id="paymentCourseId" class="text-primary"></span></h6>
+          <h6>Amount to Pay: <span id="paymentAmount" class="fw-bold text-success"></span></h6>
+        </div>
+
+        <!-- Hidden fields -->
+        <input type="hidden" id="hiddenCourseId">
+        <input type="hidden" id="hiddenAmount">
+
+        <!-- ====== REQUIRED EMAIL VERIFICATION ====== -->
+        <div class="border rounded p-3 mb-3">
+          <div class="mb-2">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="email" class="form-control" id="payEmail" placeholder="you@example.com" required>
+              <button class="btn btn-outline-primary" type="button" id="btnSendEmailOtp" onclick="sendEmailOtp()">Send OTP</button>
+            </div>
+            <small id="emailOtpSendMsg" class="text-success"></small>
+          </div>
+
+          <div class="mb-2 d-none" id="emailOtpRow">
+            <label class="form-label">Email OTP <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="emailOtp" placeholder="Enter OTP">
+              <button class="btn btn-outline-success" type="button" id="btnVerifyEmailOtp" onclick="verifyEmailOtp()">Verify</button>
+            </div>
+            <small id="emailOtpVerifyMsg" class="fw-semibold"></small>
+          </div>
+
+          <div class="mb-0">
+            <label class="form-label">Mobile (optional)</label>
+            <input type="text" class="form-control" id="payMobile" maxlength="10" placeholder="10-digit mobile (optional)">
+          </div>
+        </div>
+
+        <!-- ====== PAYMENT FORM ====== -->
+        <form id="paymentForm" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Select Payment Method</label>
+            <select class="form-select" id="paymentMethod" name="paymentMethod" required onchange="togglePaymentFields()">
+              <option value="">Choose...</option>
+              <option value="UPI">UPI</option>
+              <option value="CreditCard">Credit Card</option>
+              <option value="DebitCard">Debit Card</option>
+              <option value="NetBanking">Net Banking</option>
+              <option value="Voucher">Voucher Code</option>
+            </select>
+          </div>
+
+          <!-- Normal Payment Fields -->
+          <div class="col-12" id="txnField">
+            <label class="form-label">Transaction Reference</label>
+            <input type="text" class="form-control" name="txnRef" id="txnRef" placeholder="Enter UPI/Transaction ID">
+          </div>
+
+          <!-- Voucher Field -->
+          <div class="col-12 d-none" id="voucherField">
+            <label class="form-label">Voucher Code</label>
+            <input type="text" class="form-control" name="voucherCode" id="voucherCode" placeholder="Enter your voucher code">
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <small id="verifyGuardMsg" class="me-auto text-danger d-none">
+          Please verify your email OTP to proceed.
+        </small>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <!-- Disabled until Email OTP verified -->
+        <button type="button" id="paymentButton" class="btn btn-success" onclick="submitPayment()" disabled>Proceed</button>
+      </div>
+    </div>
+  </div>
+</div>
+	
+	</div>

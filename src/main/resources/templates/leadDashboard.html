@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Lead Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- If you already use contextPath in other pages, this will set it properly -->
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    const contextPath ="/edura";
+    /*]]>*/
+  </script>
+
+  <style>
+    body { background:#f6f7fb; }
+    .app-wrap { display:flex; min-height:100vh; }
+    .sidebar { width:260px; background:#0b1220; color:#fff; padding:18px 14px; position:sticky; top:0; height:100vh; }
+    .side-link { display:flex; gap:10px; align-items:center; color:#cbd5e1; padding:10px 12px; border-radius:10px; text-decoration:none; margin-top:6px; cursor:pointer; }
+    .side-link:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .side-link.active { background:rgba(59,130,246,.18); color:#fff; }
+    .content { flex:1; padding:22px; }
+    .card { border:0; box-shadow:0 10px 28px rgba(0,0,0,.06); }
+    .truncate { max-width:320px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .meta-chip { background:#eef2ff; color:#3730a3; padding:6px 10px; border-radius:999px; font-size:.85rem; }
+    .small-muted { color:#6b7280; font-size:.85rem; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .required::after { content:" *"; color:#ef4444; }
+    
+    .preview-box { background:#fff; }
+#fileList .file-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid #e5e7eb;
+  background:#f9fafb;
+  margin:6px 6px 0 0;
+  font-size:.9rem;
+}
+#fileList .file-chip button{
+  border:0;
+  background:transparent;
+  color:#ef4444;
+  cursor:pointer;
+}
+    
+    
+  </style>
+</head>
+
+<body>
+<div class="app-wrap">
+  <input type="hidden" id="token" th:attr="value=${token}" />
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="mb-3">
+      <div style="font-weight:800;">Lead Dashboard</div>
+      <small class="small-muted">Enquiries</small>
+    </div>
+
+    <a class="side-link active" data-target="secEnquiries"><i class="fa-regular fa-envelope"></i> Enquiries</a>
+    <a class="side-link" data-target="secFollowups"><i class="fa-solid fa-phone-volume"></i> Follow-ups</a>
+    <a class="side-link" data-target="secCourses"><i class="fa-solid fa-book-open"></i> Courses</a>
+    <a class="side-link" data-target="secVouchers"><i class="fa-solid fa-ticket"></i> Vouchers</a>
+     <a class="side-link" data-target="secBulkEmail"><i class="fa-solid fa-envelope"></i> Bulk Email</a>
+  </aside>
+  
+  
+  <nav class="navbar navbar-expand-lg fixed-top shadow-sm" style="margin-left:260px; background-color:#2563eb;">
+  <div class="container-fluid d-flex justify-content-between align-items-center px-4">
+    <!-- Left: Title -->
+    <span class="navbar-brand fw-semibold text-white">
+      <i class="fa fa-tachometer-alt me-2"></i>Lead Management Dashboard
+    </span>
+
+    <!-- Right: User Info & Logout -->
+    <div class="d-flex align-items-center text-white">
+      <i class="fa fa-user-circle me-2"></i>
+      <span th:text="${userEmail}" class="me-3 fw-semibold"></span>
+      <button class="btn btn-sm btn-outline-light" onclick="logout()">
+        <i class="fa fa-sign-out-alt me-1"></i> Logout
+      </button>
+    </div>
+  </div>
+</nav>
+  
+  
+
+  <!-- Content -->
+  <main class="content">
+
+    <!-- Enquiries -->
+    <section id="secEnquiries" class="section active">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h4 class="mb-0">Enquiries</h4>
+          <div class="small-muted">All new enquiries received from forms.</div>
+        </div>
+        <div class="meta-chip">
+          Total: <span th:text="${#lists.size(leaddatanew)}">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-table"></i>
+          <span class="fw-semibold">Enquiry List</span>
+          <div class="ms-auto">
+            <input id="searchEnq" class="form-control form-control-sm" style="width:320px"
+                   placeholder="Search email/phone/enqFor...">
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle" id="enqTable">
+              <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Enq For</th>
+                <th>Enq By</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Message</th>
+                <th>Enq On</th>
+                <th class="text-end">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+
+              <tr th:each="e,st : ${leaddatanew}"
+                  th:attr="data-search=${(e.enqFor ?: '') + ' ' + (e.emailId ?: '') + ' ' + (e.phoneNo ?: '')}">
+                <td th:text="${st.count}">1</td>
+                <td><span class="badge text-bg-info" th:text="${e.enqFor}">INTERNSHIP</span></td>
+                <td th:text="${e.enqBy}">enqBy</td>
+                <td th:text="${e.emailId}">email</td>
+                <td th:text="${e.phoneNo}">phone</td>
+                <td class="truncate" th:text="${e.enq_msg}">msg</td>
+                <td th:text="${e.enqOn}">30-12-2025</td>
+
+                <td class="text-end">
+                  <div class="btn-group">
+
+                    <!-- Discard (kept as form submit as your original) -->
+                    <form th:action="@{/staff/leads/discard}" method="post" class="d-inline">
+                      <input type="hidden" name="leadId" th:value="${e.lead_id}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger"
+                              onclick="return confirm('Discard this enquiry?')">
+                        <i class="fa-solid fa-ban"></i> Discard
+                      </button>
+                    </form>
+
+                    <!-- Follow up button -->
+                   <button type="button" class="btn btn-sm btn-outline-primary"
+        th:with="fu=${#lists.isEmpty(e.followUpData) ? null : e.followUpData[0]}"
+        th:data-lead-id="${e.lead_id}"
+        th:data-enqby="${e.enqBy}"
+        th:data-enqfor="${e.enqFor}"
+        th:data-email="${e.emailId}"
+        th:data-phone="${e.phoneNo}"
+        th:data-mode="${fu != null ? fu.mode : ''}"
+        th:data-track="${fu != null ? fu.track : ''}"
+        th:data-duration="${fu != null ? fu.duration : ''}"
+        th:data-level="${fu != null ? fu.level : ''}"
+        th:data-fumsg="${e != null ? e.enq_msg : ''}"
+        th:data-actiondate="${fu != null ? fu.actionDate : ''}"
+        onclick="openFollowUpModal(this)">
+  <i class="fa-regular fa-comments"></i> Follow up
+</button>
+
+
+                  </div>
+                </td>
+              </tr>
+
+              <tr th:if="${#lists.isEmpty(leaddatanew)}">
+                <td colspan="8" class="text-center text-muted py-4">No enquiries found.</td>
+              </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    
+      <!-- Enquiries -->
+<!-- ---------------------------------------------    follow up ------------------------------>
+    
+      
+    <section id="secFollowups" class="section">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h4 class="mb-0">Follow UP</h4>
+          <div class="small-muted">All Follow Up initiated enquiries.</div>
+        </div>
+        <div class="meta-chip">
+          Total: <span th:text="${#lists.size(followupList)}">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-table"></i>
+          <span class="fw-semibold">Follow up List</span>
+          <div class="ms-auto">
+            <input id="searchEnq" class="form-control form-control-sm" style="width:320px"
+                   placeholder="Search enqFor...">
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle" id="enqTable">
+              <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Enq For</th>
+                <th>Last Follow Up Date</th>
+                <th>Next Follow Up Date </th>
+                 <th>No. of Follow Up Taken </th>
+                <th class="text-end">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+
+              <tr th:each="e,st : ${followupList}"
+                  th:attr="data-search=${(e.source_form ?: '') }">
+                <td th:text="${st.count}">1</td>
+                <td><span class="badge text-bg-info" th:text="${e.source_form}">INTERNSHIP</span></td>
+                <td th:text="${e.followUpDate}">30-12-2025</td>
+                <td th:text="${e.next_followup_at}">30-12-2025</td>
+                 <td th:text="${e.followCount}">1</td>
+                <td class="text-end">
+                  <div class="btn-group">
+
+                    
+
+                    <!-- Follow up button -->
+				<button type="button" class="btn btn-sm btn-outline-primary"
+					th:attr="data-lead-id=${e.lead_id}"
+					onclick="openSecondFollowUpModal(this)">
+					<i class="fa-regular fa-comments"></i> Follow up
+				</button>
+
+
+
+			</div>
+                </td>
+              </tr>
+
+              <tr th:if="${#lists.isEmpty(followupList)}">
+                <td colspan="8" class="text-center text-muted py-4">No Follow Up found.</td>
+              </tr>
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+<!--     --------------------------------follow Up end ----------------------------------------------------------------->
+
+    <!-- Courses -->
+    <section id="secCourses" class="section">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h4 class="mb-0">Courses</h4>
+          <div class="small-muted">Active course details.</div>
+        </div>
+        <div class="meta-chip">
+          Total: <span th:text="${#lists.size(activeCourseList)}">0</span>
+        </div>
+      </div>
+
+      <table class="table table-bordered table-hover">
+        <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Course Id</th>
+          <th>Course</th>
+          <th>Total Module</th>
+          <th>Completed Module</th>
+          <th>Start Date</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="v, iterStat : ${activeCourseList}">
+          <td th:text="${iterStat.index + 1}"></td>
+          <td th:text="${v.courseId}"></td>
+          <td th:text="${v.title}"></td>
+          <td th:text="${v.totalModule}"></td>
+          <td th:text="${v.mileStoneCompleted}"></td>
+          <td th:text="${v.startDate}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(activeCourseList)}">
+          <td colspan="7" class="text-center text-muted">No Active courses yet</td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Vouchers -->
+    <section id="secVouchers" class="section">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h4 class="mb-0">Vouchers</h4>
+          <div class="small-muted">Issued vouchers list.</div>
+        </div>
+        <div class="meta-chip">
+          Total: <span th:text="${#lists.size(voucherList)}">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table table-bordered table-hover">
+          <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Voucher Code</th>
+            <th>Course ID</th>
+            <th>Amount</th>
+            <th>Issued To</th>
+            <th>Payment Mode</th>
+            <th>Issued On</th>
+          </tr>
+          </thead>
+          <tbody id="voucherTbody">
+          <tr th:each="v, iterStat : ${voucherList}">
+            <td th:text="${iterStat.index + 1}"></td>
+            <td th:text="${v.voucherCode}"></td>
+            <td th:text="${v.courseId}"></td>
+            <td th:text="${v.amount}"></td>
+            <td th:text="${v.issuedTo}"></td>
+            <td th:text="${v.paymentMode}"></td>
+            <td th:text="${v.issuedOn}"></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(voucherList)}">
+            <td colspan="7" class="text-center text-muted">No vouchers issued yet</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+    
+    <!-- -----------------------------Bulk Email --------------------------------------------------->
+    
+    <!-- Bulk Email -->
+<section id="secBulkEmail" class="section">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h4 class="mb-0">Bulk Email</h4>
+      <div class="small-muted">Send promotional / informational emails to selected audience.</div>
+    </div>
+    <div class="meta-chip">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      Tip: Use "Test Email" before sending to all
+    </div>
+  </div>
+
+  <div class="row g-3">
+
+    <!-- Left: Compose -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span class="fw-semibold">Compose Email</span>
+        </div>
+
+        <div class="card-body">
+          <form id="bulkEmailForm" enctype="multipart/form-data">
+
+            <!-- Audience -->
+            <div class="mb-3">
+              <label class="form-label required">Send To</label>
+              <div class="d-flex gap-3 flex-wrap">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="audience" id="audFollowup" value="FOLLOWUP" checked>
+                  <label class="form-check-label" for="audFollowup">
+                    All Follow-up Users
+                  </label>
+                </div>
+
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="audience" id="audApplication" value="APPLICATION">
+                  <label class="form-check-label" for="audApplication">
+                    All Application Users
+                  </label>
+                </div>
+              </div>
+              <div class="small-muted mt-1">
+                Follow-up users: users who have entered follow-up cycle. Application users: all registered/applicants.
+              </div>
+            </div>
+
+            <!-- Subject -->
+            <div class="mb-3">
+              <label class="form-label required">Email Subject</label>
+              <input type="text" class="form-control" id="bulkSubject" required
+                     placeholder="e.g., New Internship Batch Starting - Register Today">
+            </div>
+
+            <!-- Message -->
+            <div class="mb-3">
+              <label class="form-label required">Email Body</label>
+              <textarea class="form-control" id="bulkBody" rows="10" required
+                        placeholder="Write your email content here..."></textarea>
+              <div class="small-muted mt-1">
+                You can use basic line breaks. (If you want HTML templates later, we can add a template dropdown.)
+              </div>
+            </div>
+
+            <!-- Attachments -->
+            <div class="mb-3">
+              <label class="form-label">Attachments</label>
+              <input class="form-control" type="file" id="bulkFiles" multiple>
+              <div class="small-muted mt-1">Allowed: PDF, DOCX, PNG/JPG, XLSX (based on server validation)</div>
+              <div id="fileList" class="mt-2"></div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="bulkAlert" class="alert d-none mt-3 mb-0" role="alert"></div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2 justify-content-end mt-3">
+              <button type="button" class="btn btn-outline-secondary" id="btnTestEmail">
+                <i class="fa-solid fa-vial"></i> Send Test Email
+              </button>
+
+              <button type="button" class="btn btn-primary" id="btnSendBulkEmail">
+                <i class="fa-solid fa-paper-plane"></i> Send Bulk Email
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Settings / Preview -->
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-gear"></i>
+          <span class="fw-semibold">Quick Settings</span>
+        </div>
+
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">Sender Name (optional)</label>
+            <input type="text" class="form-control" id="senderName"
+                   placeholder="e.g., Edura Consulting">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label required">Test Email To</label>
+            <input type="email" class="form-control" id="testEmailTo" required
+                   placeholder="yourmail@domain.com">
+            <div class="small-muted mt-1">Used only when clicking “Send Test Email”.</div>
+          </div>
+
+          <hr>
+
+          <div class="small-muted mb-2 fw-semibold">
+            <i class="fa-solid fa-eye me-1"></i> Preview (basic)
+          </div>
+          <div class="preview-box p-3 bg-white border rounded">
+            <div class="small-muted">Subject</div>
+            <div id="prevSubject" class="fw-semibold mb-2">-</div>
+
+            <div class="small-muted">Body</div>
+            <div id="prevBody" style="white-space:pre-wrap;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="fw-semibold">Safety</span>
+        </div>
+        <div class="card-body">
+          <ul class="small-muted mb-0">
+            <li>Always send a Test Email first.</li>
+            <li>Avoid confidential data in bulk emails.</li>
+            <li>Use clear opt-out messaging if required by policy.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+    
+    
+   <!-- ---------------------------- END BULK EMAIL------------------------------------- -->
+
+  </main>
+</div>
+
+<!-- Follow-up Modal -->
+<div class="modal fade" id="followUpModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-regular fa-comments"></i> Follow-up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="mLeadId">
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4"><div class="small-muted">Enq By</div><div id="mEnqBy" class="fw-semibold">-</div></div>
+          <div class="col-md-4"><div class="small-muted">Email</div><div id="mEmail" class="fw-semibold">-</div></div>
+          <div class="col-md-4"><div class="small-muted">Phone</div><div id="mPhone" class="fw-semibold">-</div></div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4"><div class="small-muted">Mode</div><div id="mMode" class="fw-semibold">-</div></div>
+          <div class="col-md-4"><div class="small-muted">Track</div><div id="mTrack" class="fw-semibold">-</div></div>
+          <div class="col-md-4"><div class="small-muted">Duration</div><div id="mDuration" class="fw-semibold">-</div></div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4"><div class="small-muted">Level</div><div id="mLevel" class="fw-semibold">-</div></div>
+          <div class="col-md-8"><div class="small-muted">Message</div><div id="mFuMsg" class="fw-semibold">-</div></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label required">Remark</label>
+            <textarea id="remark" class="form-control" rows="3" required
+                      placeholder="Write conversation remark..."></textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label required">Follow-up Status</label>
+            <select id="followupStatus" class="form-select" required>
+              <option value="DONE" selected>DONE</option>
+              <option value="NEXT_FOLLOWUP">NEXT_FOLLOWUP</option>
+              <option value="NO_RESPONSE">NO_RESPONSE</option>
+              <option value="NOT_INTERESTED">NOT_INTERESTED</option>
+              <option value="CLOSED">CLOSED</option>
+            </select>
+          </div>
+
+          <div class="col-md-6" id="nextFollowupWrap" style="display:none;">
+            <label class="form-label required">Next Follow-up Date</label>
+            <input type="datetime-local" id="nextFollowupAt" class="form-control">
+            <div class="small-muted mt-1">Required only if status is NEXT_FOLLOWUP</div>
+          </div>
+        </div>
+
+        <div id="fuAlert" class="alert d-none mt-3 mb-0" role="alert"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="btnSaveFollowup" class="btn btn-primary">
+          <i class="fa-solid fa-save"></i> Save
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Second Follow-up Details Modal -->
+<div class="modal fade" id="followUpDetailsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fa-regular fa-comments"></i>
+          Follow-up Details - <span id="dSourceForm" class="fw-bold">-</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="dLeadId">
+
+        <!-- Enquiry Panel -->
+        <div class="card mb-3">
+          <div class="card-header bg-white d-flex align-items-center justify-content-between">
+            <div class="fw-semibold">Enquiry Information</div>
+            <span class="badge text-bg-info" id="dBadgeSource">-</span>
+          </div>
+
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <div class="small-muted">Enq By</div>
+                <div id="dEnqBy" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Email</div>
+                <div id="dEmail" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Mobile</div>
+                <div id="dMobile" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Enq Date</div>
+                <div id="dEnqDate" class="fw-semibold">-</div>
+              </div>
+
+              <div class="col-md-3">
+                <div class="small-muted">Mode</div>
+                <div id="dMode" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Track</div>
+                <div id="dTrack" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Duration</div>
+                <div id="dDuration" class="fw-semibold">-</div>
+              </div>
+              <div class="col-md-3">
+                <div class="small-muted">Level</div>
+                <div id="dLevel" class="fw-semibold">-</div>
+              </div>
+
+              <div class="col-12">
+                <div class="small-muted">Enquiry Message</div>
+                <div id="dEnqMsg" class="fw-semibold">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Follow-up History -->
+        <div class="card mb-3">
+          <div class="card-header bg-white d-flex align-items-center justify-content-between">
+            <div class="fw-semibold"><i class="fa-solid fa-clock-rotate-left"></i> Follow-up History</div>
+            <div class="small-muted" id="dFollowupCount">0 records</div>
+          </div>
+
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle">
+                <thead class="table-light">
+                <tr>
+                  <th style="width:60px;">#</th>
+                  <th>Action Date</th>
+                  <th>Status</th>
+                  <th>Next Follow-up</th>
+                  <th>Remark</th>
+                </tr>
+                </thead>
+                <tbody id="dFollowupTbody">
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-3">No follow-up history.</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add New Follow-up -->
+        <div class="card">
+          <div class="card-header bg-white fw-semibold">
+            <i class="fa-solid fa-pen"></i> Take Follow-up
+          </div>
+
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label required">Remark</label>
+                <textarea id="dRemark" class="form-control" rows="3" required
+                          placeholder="Write conversation remark..."></textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label required">Follow-up Status</label>
+                <select id="dFollowupStatus" class="form-select" required>
+                  <option value="DONE" selected>DONE</option>
+                  <option value="NEXT_FOLLOWUP">NEXT_FOLLOWUP</option>
+                  <option value="NO_RESPONSE">NO_RESPONSE</option>
+                  <option value="NOT_INTERESTED">NOT_INTERESTED</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </div>
+
+              <div class="col-md-6" id="dNextFollowupWrap" style="display:none;">
+                <label class="form-label required">Next Follow-up Date</label>
+                <input type="datetime-local" id="dNextFollowupAt" class="form-control">
+                <div class="small-muted mt-1">Required only if status is NEXT_FOLLOWUP</div>
+              </div>
+            </div>
+
+            <div id="dAlert" class="alert d-none mt-3 mb-0" role="alert"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        <button type="button" id="btnSaveFollowupDetails" class="btn btn-primary">
+          <i class="fa-solid fa-save"></i> Save Follow-up
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+  // Sidebar menu switching
+  document.querySelectorAll('.side-link').forEach(a => {
+    a.addEventListener('click', () => {
+      document.querySelectorAll('.side-link').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(a.getAttribute('data-target')).classList.add('active');
+    });
+  });
+
+  // Search
+  document.getElementById('searchEnq')?.addEventListener('keyup', function () {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('#enqTable tbody tr').forEach(tr => {
+      const s = (tr.getAttribute('data-search') || '').toLowerCase();
+      tr.style.display = (!q || s.includes(q)) ? '' : 'none';
+    });
+  });
+
+  const followUpModal = new bootstrap.Modal(document.getElementById('followUpModal'));
+
+  function openFollowUpModal(btn) {
+	  $("#mLeadId").val(btn.getAttribute('data-lead-id') || '');
+
+	  $("#mEnqBy").text(btn.getAttribute('data-enqby') || '-');
+	  $("#mEmail").text(btn.getAttribute('data-email') || '-');
+	  $("#mPhone").text(btn.getAttribute('data-phone') || '-');
+
+	  $("#mMode").text(btn.getAttribute('data-mode') || '-');
+	  $("#mTrack").text(btn.getAttribute('data-track') || '-');
+	  $("#mDuration").text(btn.getAttribute('data-duration') || '-');
+	  $("#mLevel").text(btn.getAttribute('data-level') || '-');
+	  $("#mFuMsg").text(btn.getAttribute('data-fumsg') || '-');
+
+	  $("#remark").val("");
+	  $("#followupStatus").val("DONE");
+	  $("#nextFollowupAt").val("");
+	  toggleNextFollowup();
+
+	  followUpModal.show();
+	}
+
+
+  function toggleNextFollowup() {
+    const status = $("#followupStatus").val();
+    if (status === "NEXT_FOLLOWUP") {
+      $("#nextFollowupWrap").show();
+      $("#nextFollowupAt").prop("required", true);
+    } else {
+      $("#nextFollowupWrap").hide();
+      $("#nextFollowupAt").prop("required", false).val("");
+    }
+  }
+
+  $("#followupStatus").on("change", toggleNextFollowup);
+
+  function showFuAlert(type, msg) {
+    const $el = $("#fuAlert");
+    $el.removeClass("d-none alert-success alert-danger alert-warning");
+    if (type === "success") $el.addClass("alert-success");
+    else if (type === "warning") $el.addClass("alert-warning");
+    else $el.addClass("alert-danger");
+    $el.text(msg);
+  }
+
+  // SAVE FOLLOWUP (AJAX JSON) - matches your clone-course pattern
+  $("#btnSaveFollowup").on("click", function () {
+    const token = $("#token").val();
+
+    const leadId = $("#mLeadId").val();
+    const remark = ($("#remark").val() || "").trim();
+    const followupStatus = $("#followupStatus").val();
+    const nextFollowupAt = $("#nextFollowupAt").val(); // "YYYY-MM-DDTHH:mm"
+
+    if (!leadId) return showFuAlert("danger", "LeadId missing.");
+    if (!remark) return showFuAlert("warning", "Remark is required.");
+    if (followupStatus === "NEXT_FOLLOWUP" && !nextFollowupAt) {
+      return showFuAlert("warning", "Next Follow-up Date is required for NEXT_FOLLOWUP.");
+    }
+
+    const payload = {
+      leadId: leadId,
+      remark: remark,
+      followupStatus: followupStatus,
+      nextFollowupAt: (followupStatus === "NEXT_FOLLOWUP") ? nextFollowupAt : null
+    };
+
+    const $btn = $("#btnSaveFollowup");
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i> Saving...');
+
+    $.ajax({
+      url: contextPath + "/leads/followup",
+      type: "POST",
+      contentType: "application/json",
+      headers: { "Authorization": "Bearer " + token },
+      data: JSON.stringify(payload),
+      success: function (res) {
+        showFuAlert("success", "✅ Follow-up saved successfully!");
+        setTimeout(function () {
+          const modal = bootstrap.Modal.getInstance(document.getElementById("followUpModal"));
+          if (modal) modal.hide();
+          // location.reload();
+        }, 600);
+      },
+      error: function (xhr) {
+        console.error(xhr);
+        showFuAlert("danger", "❌ Save failed: " + (xhr.responseText || xhr.status));
+      },
+      complete: function () {
+        $btn.prop("disabled", false).html('<i class="fa-solid fa-save"></i> Save');
+      }
+    });
+  });
+  
+  
+ 
+  const followUpDetailsModal = new bootstrap.Modal(document.getElementById('followUpDetailsModal'));
+
+  function fmt(dt) {
+    if (!dt) return "-";
+    // If dt is already like "29-12-2025" just return
+    if (typeof dt === "string" && dt.includes("-") && !dt.includes("T")) return dt;
+
+    // Try to format ISO string
+    try {
+      const d = new Date(dt);
+      if (isNaN(d.getTime())) return dt;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch (e) {
+      return dt;
+    }
+  }
+
+  function showDAlert(type, msg) {
+    const $el = $("#dAlert");
+    $el.removeClass("d-none alert-success alert-danger alert-warning");
+    if (type === "success") $el.addClass("alert-success");
+    else if (type === "warning") $el.addClass("alert-warning");
+    else $el.addClass("alert-danger");
+    $el.text(msg);
+  }
+
+  function toggleDNextFollowup() {
+    const status = $("#dFollowupStatus").val();
+    if (status === "NEXT_FOLLOWUP") {
+      $("#dNextFollowupWrap").show();
+      $("#dNextFollowupAt").prop("required", true);
+    } else {
+      $("#dNextFollowupWrap").hide();
+      $("#dNextFollowupAt").prop("required", false).val("");
+    }
+  }
+  $("#dFollowupStatus").on("change", toggleDNextFollowup);
+
+  // ---- OPEN SECOND MODAL (GET DETAILS) ----
+  function openSecondFollowUpModal(btnOrLeadId) {
+    const token = $("#token").val();
+    const leadId = (typeof btnOrLeadId === "string")
+      ? btnOrLeadId
+      : (btnOrLeadId.getAttribute("data-lead-id") || "");
+
+    if (!leadId) {
+      alert("LeadId missing.");
+      return;
+    }
+
+    // reset UI
+    $("#dAlert").addClass("d-none").text("");
+    $("#dLeadId").val(leadId);
+    $("#dFollowupTbody").html(`<tr><td colspan="5" class="text-center text-muted py-3">Loading...</td></tr>`);
+    $("#dRemark").val("");
+    $("#dFollowupStatus").val("DONE");
+    $("#dNextFollowupAt").val("");
+    toggleDNextFollowup();
+
+    $.ajax({
+      url: contextPath + "/get-followup-details/" + encodeURIComponent(leadId),
+      type: "GET",
+      headers: { "Authorization": "Bearer " + token },
+      success: function (res) {
+        const enq = res?.enqData || {};
+        const fList = res?.followupData || [];
+
+        // Header / badge
+        const source = enq.source_form || "-";
+        $("#dSourceForm").text(source);
+        $("#dBadgeSource").text(source);
+
+        // Enquiry panel
+        $("#dEnqBy").text(enq.enq_by || "-");
+        $("#dEmail").text(enq.email || "-");
+        $("#dMobile").text(enq.mobile || "-");
+        $("#dEnqDate").text(enq.enq_date || "-");
+        $("#dMode").text(enq.mode || "-");
+        $("#dTrack").text(enq.track || "-");
+        $("#dDuration").text(enq.duration || "-");
+        $("#dLevel").text(enq.level || "-");
+        $("#dEnqMsg").text(enq.enq_message || "-");
+
+        // Follow-up history table
+        $("#dFollowupCount").text(`${fList.length} records`);
+
+        if (!fList.length) {
+          $("#dFollowupTbody").html(`<tr><td colspan="5" class="text-center text-muted py-3">No follow-up history.</td></tr>`);
+        } else {
+          let rows = "";
+          fList.forEach((fu, idx) => {
+            rows += `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${fmt(fu.actionDate)}</td>
+                <td><span class="badge text-bg-secondary">${fu.followupStatus || "-"}</span></td>
+                <td>${fmt(fu.nextFollowupAt)}</td>
+                <td>${(fu.remark || "-")}</td>
+              </tr>
+            `;
+          });
+          $("#dFollowupTbody").html(rows);
+        }
+
+        followUpDetailsModal.show();
+      },
+      error: function (xhr) {
+        console.error(xhr);
+        alert("Failed to load follow-up details: " + (xhr.responseText || xhr.status));
+      }
+    });
+  }
+
+  // ---- SAVE FROM SECOND MODAL (POST) ----
+  $("#btnSaveFollowupDetails").on("click", function () {
+    const token = $("#token").val();
+    const leadId = $("#dLeadId").val();
+    const remark = ($("#dRemark").val() || "").trim();
+    const followupStatus = $("#dFollowupStatus").val();
+    const nextFollowupAt = $("#dNextFollowupAt").val();
+
+    if (!leadId) return showDAlert("danger", "LeadId missing.");
+    if (!remark) return showDAlert("warning", "Remark is required.");
+    if (followupStatus === "NEXT_FOLLOWUP" && !nextFollowupAt) {
+      return showDAlert("warning", "Next Follow-up Date is required for NEXT_FOLLOWUP.");
+    }
+
+    const payload = {
+      leadId: leadId,
+      remark: remark,
+      followupStatus: followupStatus,
+      nextFollowupAt: (followupStatus === "NEXT_FOLLOWUP") ? nextFollowupAt : null
+    };
+
+    const $btn = $("#btnSaveFollowupDetails");
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i> Saving...');
+
+    $.ajax({
+      url: contextPath + "/update-followup",
+      type: "POST",
+      contentType: "application/json",
+      headers: { "Authorization": "Bearer " + token },
+      data: JSON.stringify(payload),
+      success: function () {
+        showDAlert("success", "✅ Follow-up saved successfully!");
+        // Reload details to refresh history table
+        setTimeout(function () {
+          openSecondFollowUpModal(leadId);
+        }, 400);
+      },
+      error: function (xhr) {
+        console.error(xhr);
+        showDAlert("danger", "❌ Save failed: " + (xhr.responseText || xhr.status));
+      },
+      complete: function () {
+        $btn.prop("disabled", false).html('<i class="fa-solid fa-save"></i> Save Follow-up');
+      }
+    });
+  });
+
+  function logout() {
+	     window.location.href = contextPath +"/login";
+	 }
+
+//---------- BULK EMAIL UI HELPERS ----------
+  function showBulkAlert(type, msg) {
+    const $el = $("#bulkAlert");
+    $el.removeClass("d-none alert-success alert-danger alert-warning");
+    if (type === "success") $el.addClass("alert-success");
+    else if (type === "warning") $el.addClass("alert-warning");
+    else $el.addClass("alert-danger");
+    $el.text(msg);
+  }
+
+  function refreshPreview() {
+    const sub = ($("#bulkSubject").val() || "").trim();
+    const body = ($("#bulkBody").val() || "").trim();
+    $("#prevSubject").text(sub || "-");
+    $("#prevBody").text(body || "-");
+  }
+
+  $("#bulkSubject, #bulkBody").on("input", refreshPreview);
+
+  // Attachments list + remove
+  let selectedFiles = [];
+
+  $("#bulkFiles").on("change", function () {
+    const files = Array.from(this.files || []);
+    // merge with existing
+    selectedFiles = selectedFiles.concat(files);
+    renderFileList();
+    // reset input so re-select same file works
+    this.value = "";
+  });
+
+  function renderFileList() {
+    if (!selectedFiles.length) {
+      $("#fileList").html(`<div class="small-muted">No attachments selected.</div>`);
+      return;
+    }
+    let html = "";
+    selectedFiles.forEach((f, idx) => {
+      html += `
+        <span class="file-chip">
+          <i class="fa-solid fa-paperclip"></i>
+          ${escapeHtml(f.name)} (${Math.round(f.size/1024)} KB)
+          <button type="button" title="Remove" onclick="removeFile(${idx})">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </span>
+      `;
+    });
+    $("#fileList").html(html);
+  }
+
+  function removeFile(index) {
+    selectedFiles.splice(index, 1);
+    renderFileList();
+  }
+
+  // Minimal HTML escape for filenames in chips
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  // Initial states
+  renderFileList();
+  refreshPreview();
+
+  // ---------- BULK EMAIL ACTIONS (HOOKS) ----------
+  function buildBulkFormData(isTest) {
+    const audience = $("input[name='audience']:checked").val();
+    const subject = ($("#bulkSubject").val() || "").trim();
+    const body = ($("#bulkBody").val() || "").trim();
+    const senderName = ($("#senderName").val() || "").trim();
+    const testEmailTo = ($("#testEmailTo").val() || "").trim();
+
+    if (!subject) return { error: "Subject is required." };
+    if (!body) return { error: "Email body is required." };
+    if (isTest && !testEmailTo) return { error: "Test Email To is required." };
+
+    const fd = new FormData();
+    fd.append("audience", audience);
+    fd.append("subject", subject);
+    fd.append("body", body);
+    if (senderName) fd.append("senderName", senderName);
+    if (isTest) fd.append("testEmailTo", testEmailTo);
+
+    selectedFiles.forEach((f) => fd.append("attachments", f));
+    return { fd };
+  }
+
+  $("#btnTestEmail").on("click", function () {
+    const token = $("#token").val();
+    const built = buildBulkFormData(true);
+    if (built.error) return showBulkAlert("warning", built.error);
+
+    // TODO: connect your backend endpoint
+    // Example endpoint suggestion:
+    // POST contextPath + "/bulk-email/test" (multipart/form-data)
+    // Headers: Authorization Bearer token
+
+    const $btn = $(this);
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i> Sending...');
+
+    $.ajax({
+      url: contextPath + "/bulk-email/test",
+      type: "POST",
+      data: built.fd,
+      processData: false,
+      contentType: false,
+      headers: { "Authorization": "Bearer " + token },
+      success: function () {
+        showBulkAlert("success", "✅ Test email sent successfully!");
+      },
+      error: function (xhr) {
+        console.error(xhr);
+        showBulkAlert("danger", "❌ Test send failed: " + (xhr.responseText || xhr.status));
+      },
+      complete: function () {
+        $btn.prop("disabled", false).html('<i class="fa-solid fa-vial"></i> Send Test Email');
+      }
+    });
+  });
+
+  $("#btnSendBulkEmail").on("click", function () {
+    const token = $("#token").val();
+    const built = buildBulkFormData(false);
+    if (built.error) return showBulkAlert("warning", built.error);
+
+    if (!confirm("Send bulk email to selected audience?")) return;
+
+    // TODO: connect your backend endpoint
+    // Example endpoint suggestion:
+    // POST contextPath + "/bulk-email/send" (multipart/form-data)
+    // Headers: Authorization Bearer token
+
+    const $btn = $(this);
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i> Sending...');
+
+    $.ajax({
+      url: contextPath + "/bulk-email/send",
+      type: "POST",
+      data: built.fd,
+      processData: false,
+      contentType: false,
+      headers: { "Authorization": "Bearer " + token },
+      success: function () {
+        showBulkAlert("success", "✅ Bulk email request submitted successfully!");
+        // Optional reset:
+        // $("#bulkSubject").val(""); $("#bulkBody").val(""); selectedFiles=[]; renderFileList(); refreshPreview();
+      },
+      error: function (xhr) {
+        console.error(xhr);
+        showBulkAlert("danger", "❌ Bulk send failed: " + (xhr.responseText || xhr.status));
+      },
+      complete: function () {
+        $btn.prop("disabled", false).html('<i class="fa-solid fa-paper-plane"></i> Send Bulk Email');
+      }
+    });
+  });
+
+  
+</script>
+
+</body>
+</html>

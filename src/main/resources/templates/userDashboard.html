@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<title>Student Dashboard</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+<!-- Bootstrap CSS -->
+<link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+<link th:href="@{/css/userDashboard.css}" rel="stylesheet">
+<!-- <link th:href="@{https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css}" rel="stylesheet"> -->
+<link th:href="@{/css/all.min.css}" rel="stylesheet">
+
+
+</head>
+
+<body>
+	<input type="hidden" id="token" th:attr="value=${token}" />
+
+	<!-- 🔔 Top Reminder -->
+	<div class="bg-warning text-dark py-2 shadow-sm">
+		<marquee behavior="scroll" direction="left" scrollamount="6"
+			class="fw-bold">
+			📢 Reminder: An assessment is due! <a
+				href="edura/valid-user/assessment"
+				class="text-primary text-decoration-underline ms-2"> Click here
+				to take your assessment → </a>
+		</marquee>
+	</div>
+
+	<!-- ✅ Navbar -->
+	<nav
+		class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+		<div class="container-fluid">
+			<!-- <a href="/"
+				class="navbar-brand d-flex align-items-center fw-bold text-info">
+				<i class="fa fa-graduation-cap me-2"></i> Edura Consulting
+			</a> -->
+			<a href="#"
+   class="navbar-brand d-flex align-items-center fw-bold text-info">
+  <img src="/edura/img/logo.png"
+       alt="Edura Consulting Logo"
+       class="navbar-logo me-2">
+  <span>Edura Consulting</span>
+</a>
+			
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+				aria-controls="mainNavbar" aria-expanded="false"
+				aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="d-flex align-items-center">
+				<i class="fa-solid fa-user-circle me-2"></i> <span th:text="${userEmail}"
+					class="me-3 fw-semibold"></span>
+				<button class="btn btn-sm btn-outline-light" onclick="logout()">
+					<i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+				</button>
+			</div>
+		</div>
+	</nav>
+
+	<div class="container-fluid">
+		<div class="row">
+			<!-- Sidebar -->
+			<aside class="sidebar col-md-3 col-lg-2">
+				<h4>Student Menu</h4>
+				<nav class="nav flex-column">
+					<a class="nav-link" data-target="profileSection"><i
+						class="fa fa-user me-2"></i>Profile Update</a> <a class="nav-link"
+						data-target="purchaseSection"><i
+						class="fa fa-shopping-cart me-2"></i>Purchase History</a> <a
+						class="nav-link" data-target="coursesSection"><i
+						class="fa fa-book me-2"></i>Available Courses</a>
+				</nav>
+			</aside>
+
+			<!-- Main Content -->
+			<main id="mainContent" class="col-md-9 col-lg-10 p-4">
+
+				<!-- ===================================Profile Section ==================================================================-->
+
+
+				<!-- Profile Section: Compact & Clean Layout -->
+
+				<!-- Profile Section: Profile + Credentials -->
+				<div id="profileSection" style="display: none;">
+					<h3 class="mb-3 text-primary fw-bold">
+						<i class="fa-solid fa-user-circle me-2"></i> Profile Update
+					</h3>
+					<div class="card shadow-sm border-0 mb-4">
+						<div class="card-body p-3">
+							<form id="profileForm" th:action="@{/profile/update}"
+								method="post" enctype="multipart/form-data">
+								<div class="row g-2 align-items-center">
+									<!-- Profile Photo -->
+									<div class="col-md-3 text-center mb-2">
+										<img th:if="${profile.photo != null}"
+											th:src="${'data:image/jpeg;base64,' + profile.photo}"
+											alt="Profile Photo" class="img-fluid border shadow-sm mb-2"
+											style="width: 100%; max-width: 120px; height: 120px; object-fit: cover; border-radius: 8px;" />
+										<img th:if="${profile.photo == null}"
+											src="/edura/img/dummy.png" alt="Default Profile"
+											class="img-fluid border shadow-sm mb-2"
+											style="width: 100%; max-width: 120px; height: 120px; object-fit: cover; border-radius: 8px;" />
+										<input type="file" class="form-control form-control-sm mt-1"
+											name="photo" id="photoInput" />
+									</div>
+									<!-- Personal & Academic Info -->
+									<div class="col-md-9">
+										<div class="row g-2">
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Full Name</label>
+												<input type="text" class="form-control form-control-sm"
+													name="name" th:value="${profile.name}"
+													placeholder="Full name">
+											</div>
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Email</label> <input
+													type="email" class="form-control form-control-sm"
+													name="email" th:value="${profile.email}" readonly>
+											</div>
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Mobile
+													Number</label> <input type="text"
+													class="form-control form-control-sm" name="mobile"
+													th:value="${profile.mobile}" placeholder="Mobile number">
+											</div>
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Course</label> <select
+													class="form-select form-select-sm" name="course">
+													<option value="" disabled>-- Select Course --</option>
+													<option value="B.Tech"
+														th:selected="${profile.course == 'B.Tech'}">B.Tech</option>
+													<option value="BCA"
+														th:selected="${profile.course == 'BCA'}">BCA</option>
+													<option value="MCA"
+														th:selected="${profile.course == 'MCA'}">MCA</option>
+													<option value="MBA"
+														th:selected="${profile.course == 'MBA'}">MBA</option>
+													<option value="Diploma"
+														th:selected="${profile.course == 'Diploma'}">Diploma</option>
+													<option value="Other"
+														th:selected="${profile.course == 'Other'}">Other</option>
+												</select>
+											</div>
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Stream</label> <select
+													class="form-select form-select-sm" name="stream">
+													<option value="" disabled>-- Select Stream --</option>
+													<option value="Computer Science"
+														th:selected="${profile.stream == 'Computer Science'}">Computer
+														Science</option>
+													<option value="Information Technology"
+														th:selected="${profile.stream == 'Information Technology'}">Information
+														Technology</option>
+													<option value="Electronics"
+														th:selected="${profile.stream == 'Electronics'}">Electronics</option>
+													<option value="Other"
+														th:selected="${profile.stream == 'Other'}">Other</option>
+												</select>
+											</div>
+											<div class="col-md-6">
+												<label class="form-label fw-semibold mb-1">Semester</label>
+												<select class="form-select form-select-sm" name="semester">
+													<option value="" disabled>-- Select Semester --</option>
+													<option value="1" th:selected="${profile.semester == '1'}">1st</option>
+													<option value="2" th:selected="${profile.semester == '2'}">2nd</option>
+													<option value="3" th:selected="${profile.semester == '3'}">3rd</option>
+													<option value="4" th:selected="${profile.semester == '4'}">4th</option>
+													<option value="5" th:selected="${profile.semester == '5'}">5th</option>
+													<option value="6" th:selected="${profile.semester == '6'}">6th</option>
+													<option value="7" th:selected="${profile.semester == '7'}">7th</option>
+													<option value="8" th:selected="${profile.semester == '8'}">8th</option>
+													<option value="0" th:selected="${profile.semester == '0'}">NA</option>
+												</select>
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- Save Button -->
+								<div class="text-end mt-3">
+									<button type="button" class="btn btn-primary btn-sm px-4"
+										onclick="updateProfile()">
+										<i class="fa fa-save me-1"></i> Save Profile
+									</button>
+								</div>
+							</form>
+						</div>
+					</div>
+
+					<!-- Credentials Update Form -->
+					<div class="card shadow-sm border-0">
+						<div class="card-body p-3">
+							<h5 class="mb-3 text-secondary fw-bold">
+								<i class="fa fa-key me-2"></i> Change Password
+							</h5>
+							<form id="changePasswordForm" class="row g-2">
+								<div class="col-md-6">
+									<label class="form-label">New Password</label> <input
+										type="password" class="form-control form-control-sm"
+										id="newPassword" name="newPassword" required>
+								</div>
+								<div class="col-md-6">
+									<label class="form-label">Confirm Password</label> <input
+										type="password" class="form-control form-control-sm"
+										id="confirmPassword" name="confirmPassword" required>
+								</div>
+								<div class="col-12">
+									<span id="passwordError" class="text-danger small"></span>
+								</div>
+								<div class="col-12 text-end">
+									<button type="submit" class="btn btn-primary btn-sm px-4">Change
+										Password</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+				<!-- ===================================END Profile Section ==================================================================-->
+
+				<!-- =================================== Course Module Section ==================================================================-->
+				<div id="courseModuleSection" style="display: none;">
+					<input type="hidden" id="courseId" name="courseId" value="" /> <input
+						type="hidden" id="coursePrice" name="coursePrice" value="" />
+					<h3 class="mb-4">Course Details</h3>
+					<div id="courseModuleContent" class="card shadow-sm p-3">
+						<h4 id="courseTitle"></h4>
+						<p>
+							<strong>Duration:</strong> <span id="courseDuration"></span>
+						</p>
+						<hr>
+						<div id="modulesList"></div>
+					</div>
+					<div class="mt-3">
+						<button class="btn btn-success" onclick="openPaymentModal()">✔
+							JOIN NOW</button>
+						<button class="btn btn-secondary" onclick="backToCourses()">⬅
+							Back to Courses</button>
+					</div>
+				</div>
+
+				<!-- =================================== END Course Module Section ==================================================================-->
+
+
+				<!-- Purchase History Section -->
+
+				<div id="purchaseSection" style="display: none;">
+
+					<div class="row g-4">
+						<div class="col-md-6 col-lg-4" th:each="p : ${purchases}">
+							<!-- <div class="card shadow-sm border-0 h-100"> -->
+							<div class="card shadow-sm border-0 h-100"
+								th:classappend="${#strings.startsWith(p.courseId, 'PP-')} ? ' highlight-card' : ''">
+
+								<!-- Card Header -->
+								<div class="card-header bg-primary text-white fw-bold">
+									Course ID: <span th:text="${p.courseId}"></span>
+								</div>
+
+								<!-- Card Body -->
+								<div class="card-body">
+									<h5 class="card-title text-primary" th:text="${p.courseTitle}">Course
+										Title</h5>
+									<p class="card-text mb-1">
+										<b>Purchase Date:</b> <span th:text="${p.purchaseDate}"></span>
+									</p>
+									<p class="card-text mb-1">
+										<b>Price Paid:</b> ₹<span th:text="${p.pricePaid}"></span>
+									</p>
+									<p class="card-text">
+										<b>Payment Method:</b> <span th:text="${p.paymentMethod}"></span>
+									</p>
+									<p class="card-text" th:if="${p.mcqsetId != null}">
+										<a href="javascript:void(0)"
+											class="btn btn-sm btn-outline-danger"
+											th:attr="onclick='proceedForTest(\'' + ${p.mcqsetId} + '\', \'' + ${p.moduleNo} + '\' )'">
+											<i class="fa fa-tasks me-1"></i> Assessment Due! Please Click
+											to Complete
+										</a>
+									</p>
+								</div>
+								<div class="card-footer text-center">
+									<a href="javascript:void(0)"
+										class="btn btn-sm btn-outline-primary"
+										th:attr="onclick='openCourseProgressModal(\'' + ${p.courseId} + '\')'">
+										<i class="fa fa-info-circle me-1"></i> View Course Details
+									</a> <a href="javascript:void(0)"
+										class="btn btn-sm btn-outline-success"
+										th:attr="onclick='openAssessmentModal(\'' + ${p.courseId} + '\')'">
+										<i class="fa fa-tasks me-1"></i> View Assessment
+									</a> 
+									<a href="javascript:void(0)"
+										class="btn btn-sm btn-success mt-2"
+										th:if="${p.mcqsetId == null and p.isCourseCompleted == 'Y'}"
+										th:attr="onclick='openCertificateModal(\'' + ${profile.name} + '\', \'' + ${p.courseTitle} + '\')'">
+										<i class="fa fa-certificate me-1"></i> Download Certificate
+									</a>
+
+
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+				<!-- Wishlist Section -->
+				<div id="wishlistSection" style="display: none;">
+					<h3>Wishlist</h3>
+					<p>Your saved courses will appear here...</p>
+				</div>
+
+				<!-- Course Completion Section -->
+				<div id="completionSection" style="display: none;">
+					<h3>Course Completion</h3>
+					<p>Track your completed courses...</p>
+				</div>
+
+				<!-- Available Courses Section (Default Visible) -->
+
+
+				<div id="coursesSection">
+
+					<!-- Section Header -->
+					<div class="text-center mb-4">
+						<h6 class="section-title bg-white text-center text-primary px-3">Courses</h6>
+						<h1 class="mb-4">Available Courses</h1>
+					</div>
+
+					<!-- 🔽 Course Type Filter -->
+					<div class="row mb-4">
+						<div class="col-md-4 mx-auto">
+							<select id="courseTypeFilter" class="form-select"
+								onchange="filterCourses()">
+								<option value="">-- All Program Types --</option>
+								<option value="SE">Skill Enhancement Program</option>
+								<option value="PP">Pre-Placement Preparation</option>
+								<option value="IT">Industrial Training</option>
+								<option value="IS">Internship</option>
+								<option value="IOP">Industry Orientation Program</option>
+								<option value="JAP">Job Assurance Program</option>
+							</select>
+						</div>
+					</div>
+
+					<!-- Courses Grid -->
+					<div class="row g-4 justify-content-center">
+
+						<div th:each="course : ${courses}"
+							class="col-lg-4 col-md-6 course-card"
+							th:attr="data-course-type=${course.courseType}">
+
+							<div class="course-item bg-light border rounded shadow-sm">
+
+								<div class="position-relative overflow-hidden">
+									<img class="img-fluid" th:src="@{${course.imagePath}}"
+										th:alt="${course.title}">
+
+									<!-- Purchased Badge -->
+									<span th:if="${course.isPurchased == 'Y'}"
+										class="badge bg-success position-absolute top-0 end-0 m-3 px-4 py-3 fs-6 rounded-pill shadow">
+										<i class="fa fa-check-circle me-2"></i> Purchased • Enrolled
+									</span>
+
+									<!-- Buttons if NOT Purchased -->
+									<div th:unless="${course.isPurchased == 'Y'}"
+										class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-3">
+
+										<a href="javascript:void(0)"
+											class="btn btn-sm btn-primary px-3 border-end readMoreBtn"
+											style="border-radius: 30px 0 0 30px;"
+											th:attr="data-id=${course.courseId},
+                                    data-price=${course.price}">
+											Read More </a> <a href="javascript:void(0)"
+											class="btn btn-sm btn-primary px-3"
+											style="border-radius: 0 30px 30px 0;"
+											th:attr="onclick='openPaymentModalDirect(\'' + ${course.courseId} + '\', \'' + ${course.price} + '\')'">
+											Join Now </a>
+									</div>
+								</div>
+
+								<!-- Course Info -->
+								<div class="text-center p-4 pb-0">
+									<h3 th:text="${course.price}">₹0</h3>
+									<h5 th:text="${course.title}">Course Title</h5>
+								</div>
+
+								<div class="d-flex border-top">
+
+									<!-- Course Duration -->
+									<small class="flex-fill text-center border-end py-2"> <i
+										class="fa fa-clock text-primary me-2"></i> <span
+										th:text="${course.duration}">1.5 Hrs</span>
+									</small>
+
+									<!-- Course Start Date -->
+									<small class="flex-fill text-center py-2"> <span
+										class="badge bg-info text-dark px-3 py-2 rounded-pill">
+											Start On : <span th:text="${course.startDate}">01-01-2026</span>
+									</span>
+									</small>
+
+
+								</div>
+
+
+							</div>
+						</div>
+
+					</div>
+				</div>
+
+
+			</main>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+	<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+	<!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+	<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+	<script th:src="@{/js/userDashboard.js}"></script>
+	<script th:src="@{/js/sha256.js}"></script>
+    <!--  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script> -->
+    <script th:src="@{/js/html2canvas.min.js}"></script>
+
+
+
+	<div class="modal fade" id="paymentModal" tabindex="-1"
+		aria-labelledby="paymentModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content shadow-lg border-0">
+				<div class="modal-header bg-primary text-white">
+					<h5 class="modal-title" id="paymentModalLabel">Make Payment</h5>
+					<button type="button" class="btn-close btn-close-white"
+						data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+
+				<div class="modal-body">
+					<div class="text-center mb-3">
+						<h6>
+							Course ID: <span id="paymentCourseId" class="text-primary"></span>
+						</h6>
+						<h6>
+							Amount to Pay: <span id="paymentAmount"
+								class="fw-bold text-success"></span>
+						</h6>
+					</div>
+
+					<form id="paymentForm" class="row g-3">
+						<!-- Payment Options -->
+						<div class="col-12">
+							<label class="form-label">Select Payment Method</label> <select
+								class="form-select" id="paymentMethod" name="paymentMethod"
+								required onchange="togglePaymentFields()">
+								<option value="">Choose...</option>
+								<option value="UPI">UPI</option>
+								<option value="CreditCard">Credit Card</option>
+								<option value="DebitCard">Debit Card</option>
+								<option value="NetBanking">Net Banking</option>
+								<option value="Voucher">Voucher Code</option>
+							</select>
+						</div>
+
+						<!-- Normal Payment Fields -->
+						<div class="col-12" id="txnField">
+							<label class="form-label">Transaction Reference</label> <input
+								type="text" class="form-control" name="txnRef"
+								placeholder="Enter UPI/Transaction ID">
+						</div>
+
+						<!-- Voucher Field -->
+						<div class="col-12 d-none" id="voucherField">
+							<label class="form-label">Voucher Code</label> <input type="text"
+								class="form-control" name="voucherCode"
+								placeholder="Enter your voucher code">
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" id="paymentButton" class="btn btn-success"
+						onclick="submitPayment()">Proceed</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Course Module Modal -->
+	<div class="modal fade" id="courseModuleModal" tabindex="-1"
+		aria-labelledby="courseModuleModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg modal-dialog-scrollable">
+			<div class="modal-content border-0 shadow-lg">
+				<div class="modal-header bg-primary text-white">
+					<h5 class="modal-title fw-bold" id="courseModuleModalLabel">
+						<i class="fa fa-book me-2"></i> Course Module Details
+					</h5>
+					<button type="button" class="btn-close btn-close-white"
+						data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+
+				<div class="modal-body bg-light">
+					<h5 id="courseTitle" class="text-primary fw-bold"></h5>
+					<p>
+						<b>Duration:</b> <span id="courseDuration"></span>
+					</p>
+					<hr>
+					<div id="moduleList"></div>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Assessment Consent Modal -->
+	<div class="modal fade" id="assessmentConsentModal" tabindex="-1"
+		aria-labelledby="assessmentConsentModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content shadow-lg border-0">
+				<div class="modal-header bg-warning text-dark">
+					<h5 class="modal-title fw-bold" id="assessmentConsentModalLabel">
+						<i class="fa fa-exclamation-triangle me-2"></i> Assessment
+						Declaration
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+
+				<div class="modal-body">
+					<p class="mb-3">
+						Before proceeding, please confirm that you will answer the
+						questions <b>without any external help, AI tools, or
+							assistance from others.</b>
+					</p>
+					<p class="text-secondary small">This declaration ensures
+						fairness and integrity in the assessment process.</p>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary"
+						data-bs-dismiss="modal">Cancel</button>
+					<button type="button" id="confirmAssessmentBtn"
+						class="btn btn-success">
+						<i class="fa fa-check-circle me-1"></i> I Agree & Start Test
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Modal skeleton -->
+	<div class="modal fade" id="assessmentModal" tabindex="-1"
+		aria-hidden="true">
+		<div class="modal-dialog modal-lg modal-dialog-scrollable">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">
+						Assessment Status <span id="asmCourseTitle"
+							class="badge bg-info ms-2"></span>
+					</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<div class="modal-body">
+					<div id="asmSpinner" class="text-center my-3 d-none">
+						<div class="spinner-border" role="status"></div>
+						<div class="small mt-2">Loading assessments…</div>
+					</div>
+
+					<div id="asmEmpty" class="alert alert-secondary d-none">No
+						assessment scheduled.</div>
+
+					<div class="table-responsive">
+						<table class="table table-sm align-middle">
+							<thead class="table-light">
+								<tr>
+									<!-- <th>Course</th> -->
+									<th>Assessment No</th>
+									<th>Total</th>
+									<th>Obtained</th>
+									<th>Attempt On</th>
+									<th>Status</th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody id="asmRows"></tbody>
+						</table>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+<!-- Certificate Modal -->
+<div class="modal fade" id="certificateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fa fa-certificate me-2 text-success"></i> Certificate Preview
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body bg-light">
+        <!-- PRINT AREA START -->
+        <div id="printCertificate" class="certificate-wrap mx-auto">
+
+          <div class="cert-top-badge">
+            <i class="fa-solid fa-users"></i>
+          </div>
+
+            <!-- LOGO -->
+  <div class="cert-logo">
+    <img src="/edura/img/logo.png"
+         alt="Edura Consulting Logo">
+  </div>
+          <h1 class="cert-title">Certificate of Completion</h1>
+
+          <div class="cert-small">This certifies that</div>
+
+          <div id="certName" class="cert-name">Student Name</div>
+
+          <div class="cert-small mt-2">
+            has successfully completed the program, entitled:
+          </div>
+
+          <div id="certCourseTitle" class="cert-course">
+            Course Title Here
+          </div>
+
+          <div class="cert-footer">
+  <img src="/edura/img/singnCertificate.png"
+       alt="Authorized Signatory"
+       class="cert-sign-img">
+
+  <div class="cert-line"></div>
+  <div class="cert-sign-text">Authorized Signatory</div>
+</div>
+
+
+        </div>
+        <!-- PRINT AREA END -->
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+
+		<button class="btn btn-success" onclick="downloadCertificateAsImage()">
+		<i class="fa fa-image me-1"></i> Save Certificate</button>
+
+	</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

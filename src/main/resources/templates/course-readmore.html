@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${pageTitle}">Course Details - Edura Consulting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/edura/css/style.css">
+  <script th:src="@{/js/login.js}"></script>
+</head>
+<body>
+
+<!-- Header -->
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/modals :: authModals"></div>
+
+<div class="container py-5">
+  <a th:href="@{/}" class="btn btn-outline-secondary btn-sm mb-3">&larr; Back</a>
+
+  <!-- Error state -->
+  <div class="alert alert-warning" th:if="${error != null}" th:text="${error}">Not found</div>
+
+  <!-- Only show details when vm is present -->
+  <div th:if="${vm != null}">
+    <div class="row g-4">
+      <!-- Image -->
+      <div class="col-lg-5">
+        <img th:src="@{${vm.imagePath}}" th:alt="${vm.title}" class="img-fluid rounded-3 shadow-sm border">
+      </div>
+
+      <!-- Main Info -->
+      <div class="col-lg-7">
+        <h2 class="fw-bold mb-2" th:text="${vm.title}">Course Title</h2>
+
+        <!-- If you don't want overall duration, remove this <p> block -->
+        <p class="text-muted mb-1" th:if="${vm.duration}">
+          <i class="fa fa-clock me-1"></i>
+          <span th:text="${vm.duration}">Duration</span>&nbsp;Week
+        </p>
+
+        <h4 class="text-primary mt-3" th:text="'₹' + ${vm.price}">₹0</h4>
+        
+        <a
+									class="flex-shrink-0 btn btn-sm btn-primary px-3"
+									style="border-radius: 0 30px 30px 0;"
+									th:attr="onclick='openPaymentModal(\'' + ${vm.courseId} + '\', \'' + ${vm.price} + '\')'">
+									 Enroll Now </a>
+
+       <!--  <a th:href="@{|/courses/enroll/${vm.courseId}|}" class="btn btn-primary mt-3">
+          Enroll Now
+        </a> -->
+      </div>
+    </div>
+
+    <!-- Modules -->
+    <div class="mt-5">
+      <h4 class="fw-bold mb-3">Modules</h4>
+
+      <div class="accordion" id="modulesAccordion" th:if="${vm.modules != null}">
+        <div class="accordion-item mb-2" th:each="m, iStat : ${vm.modules}">
+          <h2 class="accordion-header" th:id="|heading${iStat.index}|">
+            <button class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    th:attr="data-bs-target=|#collapse${iStat.index}|,aria-controls=|collapse${iStat.index}|"
+                    aria-expanded="false">
+              <span class="me-2 fw-semibold" th:text="${m.moduleName}">Module Name</span>
+            </button>
+          </h2>
+
+          <div class="accordion-collapse collapse"
+               th:id="|collapse${iStat.index}|"
+               th:attr="aria-labelledby=|heading${iStat.index}|"
+               data-bs-parent="#modulesAccordion">
+
+            <div class="accordion-body">
+              <ul class="mb-0">
+                <li th:each="s : ${m.subModules}">
+                  <b th:text="${s.subModuleName}">Submodule</b>
+                  <span> — </span>
+                  <span th:text="${s.briefDesc}">desc</span>
+                </li>
+              </ul>
+
+              <div class="text-muted small mt-2" th:if="${#lists.isEmpty(m.subModules)}">
+                Sub-module details will be available soon.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Empty list -->
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(vm.modules)}">
+          Module details will be available soon.
+        </div>
+      </div>
+
+      <!-- Null -->
+      <div class="alert alert-secondary" th:if="${vm.modules == null}">
+        Module details will be available soon.
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Unified Verify + Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="paymentModalLabel">Join & Pay</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Course Info -->
+        <div class="text-center mb-3">
+          <h6>Course ID: <span id="paymentCourseId" class="text-primary"></span></h6>
+          <h6>Amount to Pay: <span id="paymentAmount" class="fw-bold text-success"></span></h6>
+        </div>
+
+        <!-- Hidden fields -->
+        <input type="hidden" id="hiddenCourseId">
+        <input type="hidden" id="hiddenAmount">
+
+        <!-- ====== REQUIRED EMAIL VERIFICATION ====== -->
+        <div class="border rounded p-3 mb-3">
+          <div class="mb-2">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="email" class="form-control" id="payEmail" placeholder="you@example.com" required>
+              <button class="btn btn-outline-primary" type="button" id="btnSendEmailOtp" onclick="sendEmailOtp()">Send OTP</button>
+            </div>
+            <small id="emailOtpSendMsg" class="text-success"></small>
+          </div>
+
+          <div class="mb-2 d-none" id="emailOtpRow">
+            <label class="form-label">Email OTP <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="emailOtp" placeholder="Enter OTP">
+              <button class="btn btn-outline-success" type="button" id="btnVerifyEmailOtp" onclick="verifyEmailOtp()">Verify</button>
+            </div>
+            <small id="emailOtpVerifyMsg" class="fw-semibold"></small>
+          </div>
+
+          <div class="mb-0">
+            <label class="form-label">Mobile (optional)</label>
+            <input type="text" class="form-control" id="payMobile" maxlength="10" placeholder="10-digit mobile (optional)">
+          </div>
+        </div>
+
+        <!-- ====== PAYMENT FORM ====== -->
+        <form id="paymentForm" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Select Payment Method</label>
+            <select class="form-select" id="paymentMethod" name="paymentMethod" required onchange="togglePaymentFields()">
+              <option value="">Choose...</option>
+              <option value="UPI">UPI</option>
+              <option value="CreditCard">Credit Card</option>
+              <option value="DebitCard">Debit Card</option>
+              <option value="NetBanking">Net Banking</option>
+              <option value="Voucher">Voucher Code</option>
+            </select>
+          </div>
+
+          <!-- Normal Payment Fields -->
+          <div class="col-12" id="txnField">
+            <label class="form-label">Transaction Reference</label>
+            <input type="text" class="form-control" name="txnRef" id="txnRef" placeholder="Enter UPI/Transaction ID">
+          </div>
+
+          <!-- Voucher Field -->
+          <div class="col-12 d-none" id="voucherField">
+            <label class="form-label">Voucher Code</label>
+            <input type="text" class="form-control" name="voucherCode" id="voucherCode" placeholder="Enter your voucher code">
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <small id="verifyGuardMsg" class="me-auto text-danger d-none">
+          Please verify your email OTP to proceed.
+        </small>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <!-- Disabled until Email OTP verified -->
+        <button type="button" id="paymentButton" class="btn btn-success" onclick="submitPayment()" disabled>Proceed</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+</body>
+</html>

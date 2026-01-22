@@ -1,0 +1,24 @@
+# Maven
+/target/
+
+# Gradle
+/build/
+
+# IDEs
+/.idea/
+/*.iml
+/.classpath
+/.project
+/.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Env
+.env
+application-local.properties
+application-prod.properties

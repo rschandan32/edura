@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${pageTitle} ?: 'Live Projects - Edura Consulting'">Live Projects - Edura Consulting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Fonts & CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    /* Header (same look & feel as index.html) */
+    .fixed-header{position:fixed;top:0;left:0;width:100%;z-index:1050}
+    .topbar{background:linear-gradient(90deg,#0a1930,#004aad)}
+    .modern-navbar{background:#fff;border-top:1px solid rgba(0,0,0,.05);height:85px}
+    .header-spacer{height:130px}
+    .text-gradient{background:linear-gradient(90deg,#4f46e5,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .btn-gradient{background:linear-gradient(90deg,#004aad,#06b6d4);color:#fff;border:none}
+    .badge-soft{background:#eef2ff;color:#4f46e5}
+    .project-card{border:0;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.06);transition:.3s}
+    .project-card:hover{transform:translateY(-6px);box-shadow:0 14px 36px rgba(0,0,0,.08)}
+    .project-card img{height:200px;object-fit:cover}
+    .filter-chip{border-radius:30px}
+    .muted{color:#6b7280}
+    .kpi{border-radius:16px;background:#fff;border:1px solid #e5e7eb}
+    @media(max-width:576px){.modern-navbar{height:auto}.header-spacer{height:220px}}
+  </style>
+</head>
+<body>
+
+<!-- ====== HEADER (same structure) ====== -->
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/modals :: authModals"></div>
+
+<!-- ====== HERO ====== -->
+<section class="py-5" style="background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%)">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="fw-bold display-5 mb-3">
+          Real-World <span class="text-gradient">Live Projects</span>
+        </h1>
+        <p class="lead muted">
+          Build, deploy, and showcase production-grade projects guided by industry mentors.  
+          Pick from Web, Data, Security, Cloud/DevOps, and IoT tracks.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#apply" class="btn btn-gradient px-4 py-2 fw-bold"><i class="fa fa-paper-plane me-2"></i> Enquiry for Project</a>
+          <a href="#projects" class="btn btn-outline-primary px-4 py-2 fw-bold"><i class="fa fa-folder-open me-2"></i> Browse Projects</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="/edura/img/homepage/image6.jpg" class="img-fluid rounded-4 shadow" alt="Live Projects">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== KPIs / HIGHLIGHTS ====== -->
+<section class="py-4 bg-white">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="kpi p-3 text-center">
+          <h4 class="mb-0">40+</h4><small class="muted">Active Projects</small>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi p-3 text-center">
+          <h4 class="mb-0">25+</h4><small class="muted">Industry Mentors</small>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi p-3 text-center">
+          <h4 class="mb-0">3-6 Months</h4><small class="muted">Typical Duration</small>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi p-3 text-center">
+          <h4 class="mb-0">100%</h4><small class="muted">Portfolio-Ready</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FILTERS & SEARCH ====== -->
+<!-- ====== COURSES + LIVE PROJECTS ====== -->
+<section id="projects" class="py-5" style="background:#f8fafc">
+  <div class="container">
+
+    <!-- ================= COURSES (from List<Course>) ================= -->
+    <div class="mb-5">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold">
+          Courses for <span class="text-gradient">Live Projects</span>
+        </h2>
+        <p class="muted mb-0">
+          Choose a course to build the right skills before starting a real-world project.
+        </p>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(courses)}" class="col-12">
+          <div class="alert alert-info text-center mb-0">
+            No courses available at the moment.
+          </div>
+        </div>
+
+        <!-- Course cards -->
+        <div th:each="course : ${courses}" class="col-lg-4 col-md-6">
+          <div class="course-item bg-light h-100">
+
+            <!-- Image with overlay buttons -->
+            <div class="position-relative overflow-hidden">
+              <img class="img-fluid"
+                   th:src="@{${course.imagePath}}"
+                   th:alt="${course.title}">
+
+              <div class="w-100 d-flex justify-content-center
+                          position-absolute bottom-0 start-0 mb-4"
+                   style="z-index:2;">
+
+                <a th:href="@{'/read-more/' + ${course.courseId}}"
+                   class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end"
+                   style="border-radius:30px 0 0 30px;">
+                  Read More
+                </a>
+
+                <a href="javascript:void(0)"
+                   class="flex-shrink-0 btn btn-sm btn-primary px-3"
+                   style="border-radius:0 30px 30px 0;"
+                   th:attr="onclick='openPaymentModal(\'' + ${course.courseId} + '\', \'' + ${course.price} + '\')'">
+                  Join Now
+                </a>
+              </div>
+            </div>
+
+            <!-- Course info -->
+            <div class="text-center p-4 pb-0">
+              <h3 class="mb-0" th:text="${course.price}">₹0</h3>
+              <h5 class="mb-4" th:text="${course.title}">Course Title</h5>
+            </div>
+
+            <!-- Meta info -->
+            <div class="d-flex border-top">
+              <small class="flex-fill text-center border-end py-2">
+                <i class="fa fa-clock text-primary me-2"></i>
+                <span th:text="${course.duration}">1.5 Hrs</span>
+              </small>
+
+              <small class="flex-fill text-center py-2">
+                <span class="badge bg-info text-dark px-3 py-2 rounded-pill">
+                  Start On :
+                  <span th:text="${course.startDate}">01-01-2026</span>
+                </span>
+              </small>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    
+   
+
+  </div>
+</section>
+
+
+<!-- ====== MODAL: PROJECT DETAILS ====== -->
+<div class="modal fade" id="projectModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title fw-bold" id="modalTitle">Project Title</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="modalDesc" class="mb-3"></p>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="p-3 border rounded">
+              <small class="muted d-block">Duration</small>
+              <span id="modalDuration" class="fw-semibold"></span>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="p-3 border rounded">
+              <small class="muted d-block">Tech Stack</small>
+              <span id="modalTech" class="fw-semibold"></span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4">
+          <a href="#apply" class="btn btn-gradient"><i class="fa fa-paper-plane me-2"></i> Apply for this Project</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ====== APPLY FORM ====== -->
+<section id="apply" class="py-5" style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%)">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Enquiry for Project or <span class="text-gradient">Get Guidance</span></h2>
+      <p class="muted">Tell us your interests — we’ll match you with the best-fit project and mentor.</p>
+    </div>
+    
+    <div id="applyMsgBox" class="col-lg-8 mx-auto mb-4" style="display:none;"></div>
+    
+    <form id="projectForm" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="enq_name" name="name" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" id="email" name="email" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="tel" id="phone" name="phone" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Preferred Category</label>
+        <select id="track" name="track" class="form-select" required>
+          <option value="" disabled selected>Select</option>
+          <option>Web</option>
+          <option>Data/AI</option>
+          <option>Security</option>
+          <option>Cloud/DevOps</option>
+          <option>IoT</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Experience Level</label>
+        <select id="level" name="level" class="form-select" required>
+          <option value="" disabled selected>Select</option>
+          <option>College Student</option>
+          <option>Fresher</option>
+          <option>Working Professional</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Availability</label>
+        <select id="duration" name="availability" class="form-select" required>
+          <option value="" disabled selected>Select</option>
+          <option>5–10 hrs/week</option>
+          <option>10–20 hrs/week</option>
+          <option>Full-time (20+ hrs)</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes</label>
+        <textarea name="message" rows="4" class="form-control" placeholder="Share your goals, tech comfort, timeline, etc."></textarea>
+      </div>
+      <div class="col-12">
+         <button type="button" id="btnSubmitProjectEnq" class="btn btn-success" onclick="saveApplyProject()">
+          <i class="fa fa-check me-1"></i> Submit Application
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ====== FAQ ====== -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Frequently Asked <span class="text-gradient">Questions</span></h2>
+    </div>
+    <div class="accordion rounded-4 shadow-sm" id="faqProjects">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="fp1">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ap1">Are these real client projects?</button>
+        </h2>
+        <div id="ap1" class="accordion-collapse collapse show" data-bs-parent="#faqProjects">
+          <div class="accordion-body">Yes — a mix of real clients, partner organizations, and Edura in-house products used in production or pilots.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="fp2">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ap2">Will I get a certificate?</button>
+        </h2>
+        <div id="ap2" class="accordion-collapse collapse" data-bs-parent="#faqProjects">
+          <div class="accordion-body">You’ll receive a completion certificate, mentor feedback, and a portfolio-ready project. LOR based on performance.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="fp3">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ap3">Team or solo projects?</button>
+        </h2>
+        <div id="ap3" class="accordion-collapse collapse" data-bs-parent="#faqProjects">
+          <div class="accordion-body">Both options exist. Team projects follow agile sprints with standups and code reviews.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== FOOTER (compact) ====== -->
+<footer class="text-center py-4 bg-dark text-white">
+  <p class="mb-0">© 2025 <span class="fw-semibold">Edura Consulting</span>. All Rights Reserved.</p>
+</footer>
+
+<!-- Minimal Modals (optional quick versions) -->
+<div class="modal fade" id="signinModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Sign In</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Sign In</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+<div class="modal fade" id="signupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Join Edura</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Create Account</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+	<form id="myForm" action="home" method="post">
+		<input type="hidden" name="token" id="tokenInput" value="" />
+		<input type="hidden" name="roleId" id="roleId" value="" /> 
+	</form>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+<script>
+  // Collapse mobile navbar after click
+  document.addEventListener('DOMContentLoaded', () => {
+    const navbar = document.getElementById('mainNavbar');
+    const links = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
+    links.forEach(l => l.addEventListener('click', () => {
+      if (window.innerWidth < 992) new bootstrap.Collapse(navbar, {toggle:false}).hide();
+    }));
+  });
+
+  // Filters + Search
+  const chips = document.querySelectorAll('.filter-chip');
+  const grid = document.getElementById('projectGrid');
+  const items = grid.querySelectorAll('.project-item');
+  const searchInput = document.getElementById('searchInput');
+  const emptyState = document.getElementById('emptyState');
+  let activeType = 'all';
+
+  function applyFilters() {
+    const q = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+    items.forEach(it => {
+      const type = it.dataset.type;
+      const tags = (it.dataset.tags || '').toLowerCase();
+      const matchesType = (activeType === 'all') || (type === activeType);
+      const matchesSearch = !q || tags.includes(q);
+      const show = matchesType && matchesSearch;
+      it.classList.toggle('d-none', !show);
+      if (show) visible++;
+    });
+    emptyState.classList.toggle('d-none', visible !== 0);
+  }
+
+  chips.forEach(btn => {
+    btn.addEventListener('click', () => {
+      chips.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeType = btn.dataset.filter;
+      applyFilters();
+    });
+  });
+  searchInput.addEventListener('input', applyFilters);
+
+  // Modal population
+  const projectModal = document.getElementById('projectModal');
+  projectModal.addEventListener('show.bs.modal', e => {
+    const btn = e.relatedTarget;
+    document.getElementById('modalTitle').textContent = btn.getAttribute('data-title');
+    document.getElementById('modalDesc').textContent = btn.getAttribute('data-desc');
+    document.getElementById('modalTech').textContent = btn.getAttribute('data-tech');
+    document.getElementById('modalDuration').textContent = btn.getAttribute('data-duration');
+  });
+  
+  
+ function saveApplyProject(){
+	  
+	  $("#btnSubmitProjectEnq").prop("disabled", true);
+	  
+	  const data = {
+		        name: $("#enq_name").val(),
+		        email: $("#email").val(),
+		        phone: $("#phone").val(),
+		        track: $("#track").val(),
+		        duration: $("#duration").val(),
+		        level: $("#level").val(),
+		        message: $("#message").val(),
+		        enqType: "LIVE-PROJECT"
+		      };
+	  
+	  alert(data);
+
+		      $.ajax({
+		        type: "POST",
+		        url: contextPath + "/internship/apply",
+		        contentType: "application/json",
+		        data: JSON.stringify(data),
+
+		        success: function (resp) {
+		          showApplyMsg(
+		            "success",
+		            resp.message + " <b>Lead ID:</b> " + resp.leadId
+		          );
+		          document.getElementById("projectForm").reset();
+		        },
+
+		        error: function () {
+		          showApplyMsg("error", "❌ Something went wrong. Please try again.");
+		          document.getElementById("projectForm").reset();
+		        },
+
+		        complete: function () {
+		          $("#btnSubmitProjectEnq").prop("disabled", false);
+		        }
+		      });
+  }
+  
+  
+  function showApplyMsg(type, text) {
+	    const box = $("#applyMsgBox");
+	    const cls = (type === "success") ? "alert-success" : "alert-danger";
+	    const icon = (type === "success") ? "fa-check-circle" : "fa-exclamation-triangle";
+
+	    box.html(`
+	      <div class="alert ${cls} alert-dismissible fade show" role="alert">
+	        <i class="fa ${icon} me-2"></i>
+	        ${text}
+	        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	      </div>
+	    `).show();
+
+	    document.getElementById("apply").scrollIntoView({behavior:"smooth"});
+	  }
+  
+  
+</script>
+</body>
+</html>

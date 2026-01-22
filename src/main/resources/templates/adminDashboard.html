@@ -1,0 +1,937 @@
+
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edura Admin Dashboard</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css}" rel="stylesheet">
+    <link th:href="@{/css/adminDashboard.css}" rel="stylesheet">
+</head>
+<body>
+<input type="hidden" id="token" th:attr="value=${token}" />
+<!-- Sidebar -->
+<div class="sidebar">
+    <h4 class="text-center">Admin</h4>
+    <hr style="border-color:#475569;">
+    <a class="nav-link active" data-target="dashboardSection"><i class="fa fa-home"></i> Dashboard</a>
+    <a class="nav-link" data-target="createUserSection"><i class="fa fa-user-plus"></i> Create User</a>
+    <a class="nav-link" data-target="createCourseSection"><i class="fa fa-book"></i> Create Course</a>
+    <a class="nav-link" data-target="uploadSection"><i class="fa fa-upload"></i> CSV Upload </a>
+    <!-- <a class="nav-link" data-target="communicationSection"><i class="fa fa-comments"></i> Communication</a> -->
+    <a class="nav-link" data-target="generateVoucher"><i class="fa fa-bell"></i> Voucher Issue</a>
+    <a class="nav-link" data-target="updateCourseSection"><i class="fa fa-chart-line"></i> Course Tracker</a>
+     <a class="nav-link" data-target="assessmentSection"><i class="fa fa-chart-line"></i>Assessment</a>
+     <a class="nav-link" data-target="takeOutCourseSection"><i class="fa fa-chart-line"></i>Deleted Courses</a>
+    
+</div>
+
+<!-- Top Navbar -->
+<!-- <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <span class="navbar-brand text-white">Dashboard</span>
+    </div>
+</nav> -->
+
+<!-- 🔹 Top Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top shadow-sm" style="margin-left:220px; background-color:#2563eb;">
+  <div class="container-fluid d-flex justify-content-between align-items-center px-4">
+    <!-- Left: Title -->
+    <span class="navbar-brand fw-semibold text-white">
+      <i class="fa fa-tachometer-alt me-2"></i>Admin Dashboard
+    </span>
+
+    <!-- Right: User Info & Logout -->
+    <div class="d-flex align-items-center text-white">
+      <i class="fa fa-user-circle me-2"></i>
+      <span th:text="${userEmail}" class="me-3 fw-semibold"></span>
+      <button class="btn btn-sm btn-outline-light" onclick="logout()">
+        <i class="fa fa-sign-out-alt me-1"></i> Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+
+<!-- Page Content -->
+<div class="content">
+    <div class="container-fluid">
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="submenu-section">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <i class="fa fa-users"></i>
+                        <h5 class="mt-2">Users</h5>
+                        <h3 th:text="${userCount}">0</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <i class="fa fa-book-open"></i>
+                        <h5 class="mt-2">Courses</h5>
+                        <h3 th:text="${courseCount}">0</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <i class="fa fa-building"></i>
+                        <h5 class="mt-2">TPO</h5>
+                        <h3 th:text="${tpaCount}">0</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <i class="fa fa-user-tie"></i>
+                        <h5 class="mt-2">Recruiters</h5>
+                        <h3 th:text="${recruiterCount}">0</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <br><br>
+            
+  <div class="table-responsive mt-4">
+    <h6 class="text-primary">Active Course List</h6>
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Course Id</th>
+          <th>Course</th>
+          <th>Total Module</th>
+          <th>Completed Module</th>
+          <th>Start Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="v, iterStat : ${activeCourseList}">
+          <td th:text="${iterStat.index + 1}"></td>
+          <td th:text="${v.courseId}"></td>
+          <td th:text="${v.title}"></td>
+          <td th:text="${v.totalModule}"></td>
+          <td th:text="${v.mileStoneCompleted}"></td>
+          <td th:text="${v.startDate}"></td>
+		<td>
+		<!--  <button type="button" class="btn btn-warning btn-sm me-2"
+										th:attr="onclick=|openEditModules('${v.courseId}')|">
+										<i class="fa fa-pen"></i> Edit
+									</button> -->
+									<!-- ✅ Update your Edit button call like this -->
+				<button type="button" class="btn btn-warning btn-sm me-2"
+				        th:attr="onclick=|openEditModules('${v.courseId}','${v.title}','${v.startDate}')|">
+				  <i class="fa fa-pen"></i> Edit
+				</button>
+									
+									<button type="button" class="btn btn-danger btn-sm"
+				th:attr="onclick=|deactivateCourse('${v.courseId}')|">
+				<i class="fa fa-ban"></i> Deactivate
+			</button>
+		</td>
+
+							</tr>
+        <tr th:if="${#lists.isEmpty(activeCourseList)}">
+          <td colspan="7" class="text-center text-muted">No Active courses yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+            
+        </div>
+
+        <!-- Create User Section -->
+<div id="createUserSection" class="submenu-section d-none card p-4 mt-4">
+    <h5><i class="fa fa-user-plus"></i> Onboard User</h5>
+
+   <form id="createUserForm" th:action="@{/admin/save-user}" method="post">
+        <!-- Select User Type -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label for="userType" class="form-label">User Type</label>
+                <select id="userType" name="userType" class="form-select" onchange="toggleUserForm()">
+                    <option value="">-- Select User Type --</option>
+                    <option value="TPA">TPA</option>
+                    <option value="RECRUITER">Recruiter</option>
+                    <option value="INDIVIDUAL">Individual</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ================== TPA FORM ================== -->
+					<div id="tpaForm" class="user-form d-none">
+						<h6 class="text-primary">TPA Details</h6>
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label class="form-label">Institute Name</label> <select
+									name="instituteCode" class="form-select">
+									<option value="">-- Select Institute --</option>
+									<option th:each="org : ${orgList}"
+										th:if="${org.orgType == '1'}" th:value="${org.orgCode}"
+										th:text="|${org.orgName} - ${org.orgCity}|"+"-"+"${org.orgCity}">
+									</option>
+								</select>
+							</div>
+
+							<div class="col-md-6">
+								<label class="form-label">Official Email Id</label> <input
+									type="email" name="officialEmail" class="form-control">
+							</div>
+							<div class="col-md-4">
+								<label class="form-label">TPO Name</label> <input type="text"
+									name="tpaName" class="form-control">
+							</div>
+							<div class="col-md-4">
+								<label class="form-label">Official Contact Number</label> <input
+									type="text" name="officialContact" class="form-control">
+							</div>
+							<div class="col-md-4">
+								<label class="form-label">Mobile Number</label> <input
+									type="text" name="mobile" class="form-control">
+							</div>
+						</div>
+
+						<!-- Associated Users -->
+						<h6 class="mt-3 text-secondary">Associated Users</h6>
+						<div id="associatedUsers"></div>
+						<button type="button" class="btn btn-sm btn-outline-primary mt-2"
+							onclick="addAssociatedUser()">+ Add User</button>
+					</div>
+
+					<!-- ================== RECRUITER FORM ================== -->
+        <div id="recruiterForm" class="user-form d-none">
+            <h6 class="text-primary">Recruiter Details</h6>
+            <div class="row g-3">
+					<div class="col-md-4">
+						<label class="form-label">Organization Name</label> <select
+							name="organizationCode" class="form-select" >
+							<option value="">-- Select Institute --</option>
+							<option th:each="org : ${orgList}"
+								th:if="${org.orgType == '2'}" th:value="${org.orgCode}"
+								th:text="|${org.orgName} - ${org.orgCity}|"+"-"+"${org.orgCity}">
+							</option>
+						</select>
+					</div>
+							<div class="col-md-4">
+                    <label class="form-label">Official Email Id</label>
+                    <input type="email" name="officialEmail" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Contact Person</label>
+                    <input type="text" name="contactPerson" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Designation</label>
+                    <input type="text" name="designation" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Official Contact Number</label>
+                    <input type="text" name="officialContact" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mobile Number</label>
+                    <input type="text" name="mobile" class="form-control">
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- ================== INDIVIDUAL FORM ================== -->
+        <div id="individualForm" class="user-form d-none">
+            <h6 class="text-primary">Student Details</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Student Name</label>
+                    <input type="text" name="studentName" class="form-control">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email Id</label>
+                    <input type="email" name="email" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Course</label>
+                    <input type="text" name="course" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Stream</label>
+                    <input type="text" name="stream" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Semester</label>
+                    <input type="text" name="semester" class="form-control">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Institute/Organization Name</label>
+                    <input type="text" name="instituteName" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Institute Pin Code</label>
+                    <input type="text" name="institutePincode" class="form-control">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Institute Address</label>
+                    <input type="text" name="instituteAddress" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary mt-3"><i class="fa fa-save"></i> Save User</button>
+    </form>
+</div>
+
+   <!----------------------------------------------------------END Create User Section-------------------------------------------------------- -->
+   <!-------------------------------------------------------START Create Course Section-------------------------------------------------------- -->
+     <div id="createCourseSection" class="submenu-section d-none card p-4 mt-4">
+    <h5><i class="fa fa-book"></i> Create Program</h5>
+
+    <form id="createCourseForm">
+        <div class="row">
+        <div class="col-md-4">
+                <label for="courseType" class="form-label">Program Type</label>
+                <select id="programType" name="programType" class="form-select" onchange="toggleUserForm()">
+                    <option value="">-- Select Program Type --</option>
+                    <option value="SE">Skill Enhancement Program</option>
+                    <option value="PP">Pre-Placement Preparation</option>
+                    <option value="IT">Industrial Training</option>
+                    <option value="IS">Internship</option>
+                    <option value="IOP">Industry orientation program</option>
+                    <option value="JAP">Job Assurance Program</option>
+                </select>
+            </div>
+            <div class="col-md-5 mb-3">
+                <label class="form-label">Program Title</label>
+                <input type="text" id="courseTitle" class="form-control" placeholder="Java Basics" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label">Instructor</label>
+                <input type="text" id="courseInstructor" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Price (₹)</label>
+                <input type="number" step="0.01" id="coursePrice" class="form-control" required>
+            </div>
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Duration (Weeks)</label>
+                <input type="text" id="courseDuration" class="form-control" required>
+            </div>
+            <div class="col-md-2 mb-3">
+                <label class="form-label">Batch Size</label>
+                <input type="text" id="batchSize" class="form-control" required>
+            </div>
+						<div class="col-md-3 mb-3">
+							<label class="form-label">Image Path</label> <select
+								id="courseImage" name="courseImage" class="form-select">
+								<option value="">-- Select Image --</option>
+								<option th:each="entry : ${courseImageList}"
+									th:value="${entry.key}"
+									th:text="${entry.value}"></option>
+							</select>
+						</div>
+						
+						
+			<div class="col-md-3">
+              <label class="form-label fw-semibold">Select Date <span class="text-danger">*</span></label>
+              <input type="date" id="course_startdate" class="form-control" required>
+            </div>
+						
+					</div>
+
+        <!-- Modules Section -->
+        <!-- Modules Section -->
+<div class="card mt-4 p-3">
+  <div class="d-flex justify-content-between align-items-center">
+    <h6 class="mb-0"><i class="fa fa-layer-group"></i> Program Modules</h6>
+
+    <button type="button" class="btn btn-sm btn-outline-primary"
+            onclick="openModulesJsonModal()">
+      <i class="fa fa-code me-1"></i> Paste JSON
+    </button>
+  </div>
+
+  <div id="modulesContainer"></div>
+
+  <button type="button" class="btn btn-sm btn-secondary mt-2" onclick="addModule()">
+    + Add Module
+  </button>
+</div>
+
+
+        <button type="submit" class="btn btn-success mt-4">
+            <i class="fa fa-save"></i> Save Program
+        </button>
+    </form>
+</div>
+     
+  <!-------------------------------------------------------END Create Course Section-------------------------------------------------------- -->
+        
+         <!-- ------------------------------------------CSV Details Upload ------------------------------------ -->
+
+			<div id="uploadSection" class="submenu-section d-none card p-4 mt-4">
+
+				<div class="card"
+					style="background: linear-gradient(135deg, #e3f2fd, #ffffff);">
+					<div class="card-header">Upload Bulk User</div>
+					<div class="card-body">
+						<form id="uploadBulkUserForm">
+							<input type="file" id="csvFile" accept=".csv"
+								class="form-control mb-3" required>
+							<button type="submit" class="btn btn-primary">Upload
+								Users CSV</button>
+						</form>
+
+					</div>
+				</div>
+				<div class="row">
+					<div class="border-top my-3"></div>
+				</div>
+
+				<div class="card"
+					style="background: linear-gradient(135deg, #e3f2fd, #ffffff);">
+					<div class="card-header">Upload MCQ Questions</div>
+
+					<!-- <div class="alert alert-info py-2 small">
+						<b>CSV Format:</b><br> question_text, option_a, option_b,
+						option_c, option_d, correct_answer<br> <b>Note:</b>
+						correct_answer must be A / B / C / D
+					</div>
+
+					<a href="javascript:void(0)" onclick="downloadSampleMcqCsv()"
+						class="small"> <i class="fa fa-download"></i> Download Sample
+						CSV
+					</a> -->
+
+<div class="alert alert-info py-2 small d-flex justify-content-between align-items-start flex-wrap">
+  <div>
+    <b>CSV Format:</b><br>
+    question_text, option_a, option_b, option_c, option_d, correct_answer<br>
+    <b>Note:</b> correct_answer must be A / B / C / D
+  </div>
+
+  <div class="mt-2 mt-md-0">
+    <a href="javascript:void(0)" onclick="downloadSampleMcqCsv()" class="text-primary fw-semibold">
+      <i class="fa fa-download me-1"></i> Download Sample CSV
+    </a>
+  </div>
+</div>
+
+					<div class="card-body">
+						<form id="uploadQuestionsForm">
+							<!-- Course dropdown (already present) -->
+							<label class="form-label">Select Course</label> <select
+								class="form-select mb-3" id="courseDropdownMCQ" required>
+								<option value="">-- Select Course --</option>
+								<option th:each="c : ${courses}" th:value="${c.courseId}"
+									th:text="|${c.title} (${c.courseId})|"></option>
+							</select>
+
+							<!-- NEW: Module dropdown (populated dynamically) -->
+							<label class="form-label">Select Module</label> <select
+								class="form-select mb-3" id="moduleDropdownMCQ" required
+								disabled>
+								<option value="">-- Select Module --</option>
+							</select> <input type="file" id="mcqCsv" accept=".csv"
+								class="form-control mb-3" required>
+
+							<button type="submit" class="btn btn-success">Upload MCQ
+								Questions</button>
+						</form>
+					</div>
+				</div>
+
+
+			</div>
+
+
+
+			<!------------------------------ END CSV Details Upload --------------------------------- -->
+
+
+        <!-------------------------------- Module Progress ----------------------------------->
+<div id="updateCourseSection" class="submenu-section d-none card p-4 mt-4">
+    <h5><i class="fa fa-check-circle"></i> Update Course Completion</h5>
+
+    
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Select Course</label>
+            <select id="courseDropdown" class="form-select">
+                <option value="">-- Select Course --</option>
+                <!-- <option th:each="course : ${courses}" th:value="${course.courseId}" th:text="${course.title}"></option> -->
+                         <option th:each="c : ${courses}"
+                  th:value="${c.courseId}"
+                  th:text="|${c.title} (${c.courseId})|"></option> 
+            </select>
+        </div>
+    </div>
+  
+</div>
+ 
+ 
+ 
+ <!-- ================== Assessment Section ================== -->
+<!-- ================== Assessment Section ================== -->
+<div id="assessmentSection" class="submenu-section d-none card p-4 mt-4">
+  <h5><i class="fa fa-chart-line"></i> Assessment</h5>
+
+  <form id="assessmentForm" class="mt-3">
+    <div class="row g-3">
+      <!-- Course -->
+      <div class="col-md-4">
+        <label class="form-label">Select Course</label>
+        <select id="assCourseId" class="form-select"   required>
+          <option value="">-- Select Course --</option>
+          <option th:each="c : ${mcqCourseList}"
+                  th:value="${c.courseId}"
+                  th:text="|${c.title} (${c.courseId})|"></option>
+        </select>
+      </div>
+
+      <!-- Assessment number -->
+      <div class="col-md-4">
+        <label class="form-label">Assessment No.</label>
+        <select id="assessmentNo" class="form-select" required>
+          <option value="">-- Select --</option>
+          
+        </select>
+      </div>
+
+ <div class="col-md-3">
+        <button type="button" class="btn btn-success" style="margin-top: 29px;" onclick="assignAssessment();">
+          <i class="fa fa-paper-plane me-1"></i> Assign Assessment
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- (Optional) Preview table -->
+  <div class="table-responsive mt-4 d-none" id="assigneePreviewWrap">
+    <h6 class="text-primary mb-2">Assignees Preview</h6>
+    <table class="table table-bordered table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="assigneePreviewTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+ 
+        
+        <!-- ================== Voucher Issue Section ================== -->
+<div id="generateVoucher" class="submenu-section d-none card p-4 mt-4">
+  <h5><i class="fa fa-gift"></i> Voucher Issue</h5>
+
+  
+   <form id="voucherForm">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Course ID</label>
+        <select id="courseId" class="form-select" required>
+          <option value="">-- Select Course --</option>
+         <option th:each="c : ${courses}"
+                  th:value="${c.courseId}"
+                  th:text="|${c.title} (${c.courseId})|"></option> 
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" step="0.01" id="amount" class="form-control" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Issued To</label>
+        <input type="text" id="issuedTo" class="form-control" placeholder="Enter Institute Name/ Individual" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Payment Mode</label>
+        <select id="paymentMode" class="form-select" required>
+          <option value="">-- Select Mode --</option>
+          <option value="UPI">UPI</option>
+          <option value="Net Banking">Net Banking</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+
+      <div class="col-12 text-end mt-3">
+        <button type="submit" class="btn btn-success">
+          <i class="fa fa-save me-1"></i> Issue Voucher
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Table to show all issued vouchers -->
+  <div class="table-responsive mt-4">
+    <h6 class="text-primary">Issued Voucher List</h6>
+    <table class="table table-bordered table-hover">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Voucher Code</th>
+          <th>Course ID</th>
+          <th>Amount</th>
+          <th>Issued To</th>
+          <th>Payment Mode</th>
+          <th>Issued On</th>
+        </tr>
+      </thead>
+      <tbody id="voucherTbody">
+        <tr th:each="v, iterStat : ${voucherList}">
+          <td th:text="${iterStat.index + 1}"></td>
+          <td th:text="${v.voucherCode}"></td>
+          <td th:text="${v.courseId}"></td>
+          <td th:text="${v.amount}"></td>
+          <td th:text="${v.issuedTo}"></td>
+          <td th:text="${v.paymentMode}"></td>
+          <td th:text="${v.issuedOn}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(voucherList)}">
+          <td colspan="7" class="text-center text-muted">No vouchers issued yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- ================== END Voucher Issue Section ================== -->
+        
+       <!-- Deleted course section -->
+	<div id="takeOutCourseSection" class="submenu-section d-none card p-4 mt-4">
+
+
+		<div class="table-responsive">
+			<h6 class="text-danger">De-Active Course List</h6>
+			<table class="table table-bordered table-hover">
+				<thead class="table-light">
+					<tr>
+						<th>#</th>
+						<th>Course Id</th>
+						<th>Course</th>
+						<th>Total Module</th>
+						<th>Completed Module</th>
+						<th>Start Date</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="v, iterStat : ${deactiveCourseList}">
+						<td th:text="${iterStat.index + 1}"></td>
+						<td th:text="${v.courseId}"></td>
+						<td th:text="${v.title}"></td>
+						<td th:text="${v.totalModule}"></td>
+						<td th:text="${v.mileStoneCompleted}"></td>
+						<td th:text="${v.startDate}"></td>
+						
+							<td class="text-center">
+
+   			 <!-- Permanently Delete -->
+					    <button type="button" class="btn btn-danger btn-sm"
+					            th:attr="onclick=|deleteCoursePermanently('${v.courseId}')|">
+					        <i class="fa fa-trash"></i> Delete Permanent
+					    </button>
+
+   			 <!-- Clone / Duplicate Course -->
+					<button type="button" class="btn btn-primary btn-sm ms-2"
+						th:attr="onclick=|cloneCourse('${v.courseId}','${v.title}')|">
+						<i class="fa fa-copy"></i> Clone Course
+					</button>
+
+
+								</td>
+
+						
+
+					</tr>
+					<tr th:if="${#lists.isEmpty(deactiveCourseList)}">
+						<td colspan="7" class="text-center text-muted">No De-Active
+							courses yet</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+	</div> 
+        <!-- END of Deleted Course section -->
+    </div>
+</div>
+<!-------------------------------------------------------END Communication Section-------------------------------------------------------- -->
+
+
+
+<!-- 📘 Course Progress Modal -->
+<div class="modal fade" id="courseProgressModal" tabindex="-1" aria-labelledby="courseProgressModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="courseProgressModalLabel">
+          <i class="fa fa-tasks me-2"></i> Course Progress
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <div id="modulesContainerModal">
+          <!-- Dynamic module content will load here -->
+        </div>
+        
+	          <!-- ✅ Course Completed Section -->
+						<div class="mt-4 p-3 border rounded bg-light">
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox"
+									id="courseCompletedCheckbox" disabled> <label
+									class="form-check-label fw-bold text-success"
+									for="courseCompletedCheckbox"> ✔ Course Completed </label>
+							</div>
+							<small class="text-muted d-block mt-1"> Check this only
+							after completing all required modules and assignment. </small>
+					</div>
+
+				</div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-success" onclick="saveCourseProgress()">✅ Save Progress</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 📘 Course Edit Modal -->
+<div class="modal fade" id="modulesModal" tabindex="-1">
+  <div class="modal-dialog modal-md modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Course Modules</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <ul class="list-group" id="modulesList"></ul>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Add this MODAL anywhere before closing </body> -->
+
+<div class="modal fade" id="editCourseModulesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0">
+
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold mb-0">
+            <i class="fa fa-pen me-2"></i> Edit Course Modules
+          </h5>
+          <small class="opacity-75">
+            <span id="editCourseTitle"></span>
+            <span class="mx-2">|</span>
+            Start: <span id="editCourseStartDate"></span>
+          </small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div id="editModulesContainer"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-success" type="button" onclick="saveEditedCourseModules()">
+          <i class="fa fa-save me-1"></i> Save Changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Paste Modules JSON Modal -->
+<div class="modal fade" id="modulesJsonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="fa fa-code me-2"></i> Paste Program Modules JSON
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="text-muted mb-2">
+          Paste JSON array in this format:
+        </p>
+        <pre class="bg-light p-2 rounded small mb-3">[
+  {
+    "moduleName": "Module 1",
+    "duration": "1 Week",
+    "subModules": [
+      { "subModuleName": "Topic 1", "briefDesc": "Description" }
+    ]
+  }
+]</pre>
+
+        <textarea id="modulesJsonTextarea" class="form-control" rows="12"
+                  placeholder='Paste modules JSON here...'></textarea>
+
+        <div class="alert alert-danger d-none mt-3" id="modulesJsonError"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-success" type="button" onclick="applyModulesJson()">
+          <i class="fa fa-check me-1"></i> Apply to Form
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Clone Course Modal -->
+<!-- ✅ Clone Course Modal -->
+<div class="modal fade" id="cloneCourseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content shadow border-0">
+
+      <!-- Header -->
+      <div class="modal-header bg-primary text-white">
+        <div>
+          <h5 class="modal-title fw-bold mb-0">
+            <i class="fa fa-copy me-2"></i> Clone Course
+          </h5>
+          <small class="opacity-75">
+            Source Course ID: <span id="cloneSourceCourseId"></span>
+          </small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <div class="row g-3">
+
+          <!-- Course Title -->
+          <div class="col-12">
+            <label class="form-label fw-semibold">
+              Course Title <span class="text-danger">*</span>
+            </label>
+            <input type="text" id="cloneTitle" class="form-control"
+                   placeholder="Enter course title" required>
+          </div>
+
+          <!-- Instructor -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              Instructor <span class="text-danger">*</span>
+            </label>
+            <input type="text" id="cloneInstructor" class="form-control"
+                   placeholder="Enter instructor name" required>
+          </div>
+
+          <!-- Price -->
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">
+              Price (₹) <span class="text-danger">*</span>
+            </label>
+            <input type="number" step="0.01" id="clonePrice" class="form-control"
+                   placeholder="0.00" required>
+          </div>
+
+          <!-- Duration -->
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">
+              Duration (Weeks) <span class="text-danger">*</span>
+            </label>
+            <input type="text" id="cloneDuration" class="form-control"
+                   placeholder="e.g., 8" required>
+          </div>
+
+          <!-- Batch Size -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">
+              Batch Size <span class="text-danger">*</span>
+            </label>
+            <input type="text" id="cloneBatchSize" class="form-control"
+                   placeholder="e.g., 50" required>
+          </div>
+
+          <!-- Image Path -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">
+              Image Path
+            </label>
+            <select id="cloneImagePath" class="form-select">
+              <option value="">-- Select Image --</option>
+              <option th:each="entry : ${courseImageList}"
+                      th:value="${entry.key}"
+                      th:text="${entry.value}">
+              </option>
+            </select>
+          </div>
+
+          <!-- Start Date -->
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">
+              Start Date <span class="text-danger">*</span>
+            </label>
+            <input type="date" id="cloneStartDate" class="form-control" required>
+          </div>
+
+        </div>
+
+        <!-- Info Message -->
+        <div class="alert alert-info mt-3 mb-0">
+          <i class="fa fa-info-circle me-1"></i>
+          Modules will be copied from the source course automatically, you may edit it after course added.
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+        <button type="button" class="btn btn-success" onclick="saveClonedCourse()">
+          <i class="fa fa-check me-1"></i> Create Clone
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<!-- JS -->
+<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+<!-- <script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js}"></script> -->
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/sha256.js}"></script>
+<script th:src="@{/js/adminDashboard.js}"></script> 
+</body>
+</html>

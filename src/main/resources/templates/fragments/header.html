@@ -1,0 +1,166 @@
+<!-- fragments/header.html -->
+<div th:fragment="siteHeader">
+  <header class="fixed-header">
+    <!-- 🔹 Top Info Bar -->
+    <div class="topbar text-white py-2 px-4">
+      <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center">
+        <!-- Left: Contact Info -->
+        <div class="d-flex align-items-center fw-semibold fs-5 contact-info">
+          <a href="https://wa.me/919876543210" target="_blank" class="text-white text-decoration-none me-3">
+            <i class="fab fa-whatsapp me-1 text-success"></i> +91 89765 65340
+          </a>
+          <span><i class="fa fa-envelope me-1 text-warning"></i> info@eduraconsulting.com</span>
+        </div>
+
+        <!-- Center: Job Assurance -->
+        <div class="fw-bold text-uppercase small mt-2 mt-lg-0 job-alert">
+          🎆 100% Job Assurance Program | Enroll Today!
+        </div>
+
+        <!-- Right: Sign In / Join -->
+        <div class="d-flex align-items-center mt-2 mt-lg-0">
+          <a href="#" class="btn btn-sm btn-outline-light fw-bold me-2" data-bs-toggle="modal" data-bs-target="#signinModal">
+            <i class="fa fa-sign-in-alt me-1"></i> Sign In
+          </a>
+          <a href="#" class="btn btn-sm btn-gradient fw-bold" data-bs-toggle="modal" data-bs-target="#signupModal">
+            <i class="fa fa-user-plus me-1"></i> Join Now
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🧭 Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm modern-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+
+    <!-- EXTREME LEFT : LOGO -->
+    <a th:href="@{/}" class="navbar-brand d-flex align-items-center fw-bold text-primary m-0">
+      <img src="/edura/img/logo.png" alt="Edura Consulting Logo" class="navbar-logo me-2">
+      <span class="fs-5">Edura Consulting</span>
+    </a>
+
+    <!-- TOGGLER -->
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- EXTREME RIGHT : MENU -->
+    <div class="collapse navbar-collapse justify-content-end" id="mainNavbar">
+      <ul class="navbar-nav ms-auto fw-semibold align-items-lg-center">
+        <li class="nav-item">
+          <a th:href="@{/}" class="nav-link"
+             th:classappend="${activePage}=='home' ? ' active' : ''">Home</a>
+        </li>
+
+        <li class="nav-item"><a href="/edura/#internship" class="nav-link"
+          th:classappend="${activePage}=='internship' ? ' active' : ''">Internship Program</a></li>
+
+        <li class="nav-item"><a href="/edura/#industry-projects" class="nav-link"
+          th:classappend="${activePage}=='projects' ? ' active' : ''">Industry Projects</a></li>
+
+        <li class="nav-item"><a href="/edura/#training" class="nav-link"
+          th:classappend="${activePage}=='training' ? ' active' : ''">Industrial Training</a></li>
+
+        <li class="nav-item"><a href="/edura/#paas" class="nav-link"
+          th:classappend="${activePage}=='paas' ? ' active' : ''">Placement as a Service</a></li>
+
+        <li class="nav-item"><a href="/edura/#it-consultancy" class="nav-link"
+          th:classappend="${activePage}=='it-consultancy' ? ' active' : ''">IT Consultancy</a></li>
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+  </header>
+
+  <!-- Spacer for fixed header -->
+  <div class="header-spacer"></div>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navbar = document.getElementById('mainNavbar');
+      const navLinks = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth < 992) {
+            const bsCollapse = new bootstrap.Collapse(navbar, { toggle: false });
+            bsCollapse.hide();
+          }
+        });
+      });
+    });
+  </script>
+
+  <!-- Minimal header CSS (can stay in global stylesheet) -->
+<style>
+/* ===========================
+   FIXED HEADER LAYOUT
+   =========================== */
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050;
+}
+
+.header-spacer {
+  height: 100px; /* space for fixed header */
+}
+
+/* ===========================
+   TOP BAR
+   =========================== */
+.topbar {
+  background: linear-gradient(90deg, #0a1930, #004aad);
+}
+
+/* ===========================
+   NAVBAR
+   =========================== */
+.modern-navbar {
+  background-color: #ffffff;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  height: 85px;
+}
+
+/* Logo */
+.navbar-logo {
+  height: 65px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Force logo to extreme left */
+.navbar-brand {
+  margin-right: auto !important;
+}
+
+/* ===========================
+   JOB ALERT BADGE
+   =========================== */
+.job-alert {
+  background: linear-gradient(90deg, #ff4d4d, #ff9a00);
+  color: #ffffff;
+  padding: 6px 16px;
+  border-radius: 50px;
+  animation: pulseGlow 1.5s infinite alternate ease-in-out;
+}
+
+/* ===========================
+   ANIMATIONS
+   =========================== */
+@keyframes pulseGlow {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+</style>
+
+</div>

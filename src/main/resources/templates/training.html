@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${pageTitle} ?: 'Industrial Training Program - Edura Consulting'">Industrial Training Program - Edura Consulting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Fonts & CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/edura/css/style.css">
+  <style>
+    .fixed-header{position:fixed;top:0;left:0;width:100%;z-index:1050}
+    .topbar{background:linear-gradient(90deg,#0a1930,#004aad)}
+    .modern-navbar{background:#fff;border-top:1px solid rgba(0,0,0,.05);height:85px}
+    .header-spacer{height:130px}
+    .text-gradient{background:linear-gradient(90deg,#4f46e5,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .btn-gradient{background:linear-gradient(90deg,#004aad,#06b6d4);color:#fff;border:none}
+    .pill{border-radius:50px}
+    .feature-card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;transition:.3s}
+    .feature-card:hover{transform:translateY(-6px);box-shadow:0 16px 30px rgba(0,0,0,.08)}
+    .track-card{border:0;border-radius:18px;overflow:hidden}
+    .badge-soft{background:#eef2ff;color:#4f46e5}
+    .price-card{border:0;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+    .faq .accordion-button{font-weight:700}
+    .gallery img{height:210px;object-fit:cover;border-radius:16px}
+    @media(max-width:576px){.modern-navbar{height:auto}.header-spacer{height:220px}}
+  </style>
+</head>
+<body>
+
+<!-- ====== HEADER (same style as index.html) ====== -->
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/modals :: authModals"></div>
+
+<!-- ====== HERO ====== -->
+<section class="py-5" style="background:linear-gradient(135deg,#f0fdfa 0%, #d1fae5 100%)">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="fw-bold display-5 mb-3">
+          Industrial Training <span class="text-gradient">Program</span>
+        </h1>
+        <p class="lead text-secondary">
+          Hands-on 6 Weeks & 6 Months tracks with live projects, mentor guidance, and job assistance. Choose from
+          Full Stack, Cybersecurity, Data Science, Cloud/DevOps, and IoT.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#apply" class="btn btn-gradient px-4 py-2 fw-bold"><i class="fa fa-paper-plane me-2"></i>Enquiry for Industrial Training</a>
+         <!--  <a href="#pricing" class="btn btn-outline-success px-4 py-2 fw-bold"><i class="fa fa-tags me-2"></i> View Pricing</a> -->
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="/edura/img/homepage/image24.jpg" class="img-fluid rounded-4 shadow" alt="Industrial Training">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== PROGRAM TRACKS ====== -->
+<section id="tracks" class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Choose Your <span class="text-gradient">Track</span></h2>
+      <p class="text-secondary fs-5">
+        Each track is project-driven and mapped to industry job roles.
+      </p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+
+      <!-- No courses fallback -->
+      <div th:if="${#lists.isEmpty(courses)}" class="col-12">
+        <div class="alert alert-info text-center">
+          No tracks available at the moment.
+        </div>
+      </div>
+
+      <!-- COURSES : AS-IS DESIGN -->
+      <div th:each="course : ${courses}" class="col-lg-4 col-md-6">
+        <div class="course-item bg-light h-100">
+
+          <!-- Image with overlay buttons -->
+          <div class="position-relative overflow-hidden">
+            <img class="img-fluid"
+                 th:src="@{${course.imagePath}}"
+                 th:alt="${course.title}">
+
+            <div class="w-100 d-flex justify-content-center
+                        position-absolute bottom-0 start-0 mb-4"
+                 style="z-index:2;">
+
+              <a th:href="@{'/read-more/' + ${course.courseId}}"
+                 class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end"
+                 style="border-radius:30px 0 0 30px;">
+                Read More
+              </a>
+
+              <a href="javascript:void(0)"
+                 class="flex-shrink-0 btn btn-sm btn-primary px-3"
+                 style="border-radius:0 30px 30px 0;"
+                 th:attr="onclick='openPaymentModal(\'' + ${course.courseId} + '\', \'' + ${course.price} + '\')'">
+                Join Now
+              </a>
+            </div>
+          </div>
+
+          <!-- Course info -->
+          <div class="text-center p-4 pb-0">
+            <h3 class="mb-0" th:text="${course.price}">₹0</h3>
+            <h5 class="mb-4" th:text="${course.title}">Course Title</h5>
+          </div>
+
+          <!-- Meta info -->
+          <div class="d-flex border-top">
+            <small class="flex-fill text-center border-end py-2">
+              <i class="fa fa-clock text-primary me-2"></i>
+              <span th:text="${course.duration}">1.5 Hrs</span>
+            </small>
+
+            <small class="flex-fill text-center py-2">
+              <span class="badge bg-info text-dark px-3 py-2 rounded-pill">
+                Start On :
+                <span th:text="${course.startDate}">01-01-2026</span>
+              </span>
+            </small>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ====== OUTCOMES & CURRICULUM ====== -->
+<section class="py-5" style="background:linear-gradient(135deg,#f8fafc 0%,#eef2ff 100%)">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <h2 class="fw-bold mb-3">What you’ll <span class="text-gradient">achieve</span></h2>
+        <div class="feature-card p-4 mb-3">
+          <h6 class="fw-bold"><i class="fa-solid fa-diagram-project me-2 text-primary"></i> Live Project Portfolio</h6>
+          <p class="text-muted mb-0">Ship a mentor-reviewed capstone aligned to a job role and add it to your resume/GitHub.</p>
+        </div>
+        <div class="feature-card p-4 mb-3">
+          <h6 class="fw-bold"><i class="fa-solid fa-user-tie me-2 text-success"></i> Career Mentorship</h6>
+          <p class="text-muted mb-0">Interview prep, resume critique, and referrals where applicable.</p>
+        </div>
+        <div class="feature-card p-4">
+          <h6 class="fw-bold"><i class="fa-solid fa-certificate me-2 text-warning"></i> Certificate + LOR (Eligible)</h6>
+          <p class="text-muted mb-0">Earn completion certificate and Letter of Recommendation based on performance.</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <h4 class="fw-bold mb-3">Sample Curriculum (1-4 Months / 4-9 Months)</h4>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-3 h-100">
+              <h6 class="fw-bold mb-2">Weeks 1–2 / Month 1-2</h6>
+              <ul class="text-muted small mb-0">
+                <li>Foundations, tools setup, Git</li>
+                <li>Mini-projects & coding drills</li>
+                <li>Domain basics (track-specific)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-3 h-100">
+              <h6 class="fw-bold mb-2">Weeks 3–4 / Month 3–5</h6>
+              <ul class="text-muted small mb-0">
+                <li>Intermediate modules & labs</li>
+                <li>Team sprints & code reviews</li>
+                <li>Mid-project milestone</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-3 h-100">
+              <h6 class="fw-bold mb-2">Weeks 5–6 / Month 5–9</h6>
+              <ul class="text-muted small mb-0">
+                <li>Advanced topics & integration</li>
+                <li>DevOps/security practices</li>
+                <li>Interview readiness</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-white border rounded-3 h-100">
+              <h6 class="fw-bold mb-2">Final Month</h6>
+              <ul class="text-muted small mb-0">
+                <li>Capstone build & presentation</li>
+                <li>Resume, LinkedIn, mock interviews</li>
+                <li>Placement assistance</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <small class="text-muted d-block mt-2">* Detailed syllabus varies per track; shareable PDF on request.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== BATCHES & SCHEDULE ====== -->
+<!-- <section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Batches & <span class="text-gradient">Schedule</span></h2>
+      <p class="text-secondary fs-5">Weekday & Weekend options with flexible timings.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="p-4 price-card h-100">
+          <h5 class="fw-bold">6 Weeks Intensive</h5>
+          <p class="text-muted">Fast-track, outcome-focused</p>
+          <ul class="text-muted small">
+            <li>Live mentor sessions</li>
+            <li>Mini + 1 capstone project</li>
+            <li>Career workshops</li>
+          </ul>
+          <span class="d-block fw-bold fs-4 mb-3" th:text="${price6Weeks ?: '₹9,999'}">₹9,999</span>
+          <a href="#apply" class="btn btn-gradient w-100">Apply</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 price-card h-100 position-relative">
+          <span class="badge bg-warning text-dark position-absolute top-0 start-50 translate-middle rounded-pill px-3 py-2 mt-2">Most Popular</span>
+          <h5 class="fw-bold mt-4">6 Months Advanced</h5>
+          <p class="text-muted">Deep-dive + placement prep</p>
+          <ul class="text-muted small">
+            <li>2–3 projects + capstone</li>
+            <li>Mock interviews</li>
+            <li>Priority placement help</li>
+          </ul>
+          <span class="d-block fw-bold fs-4 mb-3" th:text="${price6Months ?: '₹24,999'}">₹24,999</span>
+          <a href="#apply" class="btn btn-gradient w-100">Apply</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 price-card h-100">
+          <h5 class="fw-bold">Weekend Scholar</h5>
+          <p class="text-muted">Sat–Sun, working students</p>
+          <ul class="text-muted small">
+            <li>Live + recorded sessions</li>
+            <li>Office-hours support</li>
+            <li>Capstone showcase</li>
+          </ul>
+          <span class="d-block fw-bold fs-5 mb-3">Custom Quote</span>
+          <a href="#apply" class="btn btn-outline-primary w-100">Request Call</a>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-muted mt-3 mb-0"><i class="fa fa-building me-1"></i> Delivery formats: On-campus (partner colleges), Online Live, or Edura Center (Hazaribagh).</p>
+  </div>
+</section> -->
+
+<!-- ====== GALLERY ====== -->
+<!-- <section class="py-5" style="background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Labs & <span class="text-gradient">Workshops</span></h2>
+    </div>
+    <div class="row g-3 gallery">
+      <div class="col-6 col-md-3"><img src="/edura/img/homepage/image1.jpg" class="img-fluid w-100 shadow"></div>
+      <div class="col-6 col-md-3"><img src="/edura/img/homepage/image23.jpg" class="img-fluid w-100 shadow"></div>
+      <div class="col-6 col-md-3"><img src="/edura/img/homepage/image25.jpg" class="img-fluid w-100 shadow"></div>
+      <div class="col-6 col-md-3"><img src="/edura/img/homepage/image27.jpg" class="img-fluid w-100 shadow"></div>
+    </div>
+  </div>
+</section> -->
+
+<!-- ====== FAQ ====== -->
+<section class="py-5 faq bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Frequently Asked <span class="text-gradient">Questions</span></h2>
+    </div>
+    <div class="accordion rounded-4 shadow-sm" id="faqTrain">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="f1">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#a1">Are recordings provided?</button>
+        </h2>
+        <div id="a1" class="accordion-collapse collapse show" data-bs-parent="#faqTrain">
+          <div class="accordion-body">Yes, sessions are recorded. You’ll also get code repos, slides, and assignments.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="f2">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a2">Is placement support included?</button>
+        </h2>
+        <div id="a2" class="accordion-collapse collapse" data-bs-parent="#faqTrain">
+          <div class="accordion-body">Yes. Resume help, mock interviews, referrals (where applicable), and job alerts are included.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="f3">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a3">What are the prerequisites?</button>
+        </h2>
+        <div id="a3" class="accordion-collapse collapse" data-bs-parent="#faqTrain">
+          <div class="accordion-body">Basic programming/IT familiarity helps. We conduct a short readiness check after you apply.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== APPLY FORM ====== -->
+<section id="apply" class="py-5" style="background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%)">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Enquiry for <span class="text-gradient">Industrial Training</span></h2>
+      <p class="text-secondary">Fill the form — our team will contact you with batch details.</p>
+    </div>
+    
+    <!-- ===== Flash Messages ===== -->
+
+<div id="applyMsgBox" class="col-lg-8 mx-auto mb-4" style="display:none;"></div>
+
+    <form  id="trainingForm" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="enq_name" name="enq_name" class="form-control" placeholder="Your name" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email"  id="email" name="email" class="form-control" placeholder="you@example.com" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 XXXXXXXXXX" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Preferred Track</label>
+        <select id="track"  name="track" class="form-select" required>
+          <option value="" disabled selected>Select a track</option>
+          <option>Full Stack Development</option>
+          <option>Cybersecurity & Ethical Hacking</option>
+          <option>Data Science & AI</option>
+          <option>Cloud & DevOps</option>
+          <option>IoT & Embedded Systems</option>
+          <option>Linux / Red Hat Essentials</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Duration</label>
+        <select id="duration" name="duration" class="form-select" required>
+          <option value="" disabled selected>Select duration</option>
+          <option>1-3 Months</option>
+          <option>3-6 Months</option>
+          <option>Weekend Scholar</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Mode</label>
+        <select id="mode"  name="mode" class="form-select" required>
+          <option value="" disabled selected>Select mode</option>
+          <option>Online Live</option>
+          <option>On-Campus (Partner College)</option>
+          <!-- <option>Edura Center (Hazaribagh)</option> -->
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Notes (optional)</label>
+        <textarea id="message"  name="message" rows="4" class="form-control" placeholder="Share experience, goals, timeline, etc."></textarea>
+      </div>
+      <div class="col-12">
+       <button type="button" id="btnSubmitTraining" class="btn btn-success" onclick="saveApplyTraining()">
+          <i class="fa fa-check me-1"></i> Submit Application
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ====== FOOTER (compact) ====== -->
+<footer class="text-center py-4 bg-dark text-white">
+  <p class="mb-0">© 2025 <span class="fw-semibold">Edura Consulting</span>. All Rights Reserved.</p>
+</footer>
+
+<!-- Modals (optional quick versions) -->
+<div class="modal fade" id="signinModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Sign In</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Sign In</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+<div class="modal fade" id="signupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Join Edura</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Create Account</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+	<form id="myForm" action="home" method="post">
+		<input type="hidden" name="token" id="tokenInput" value="" />
+		<input type="hidden" name="roleId" id="roleId" value="" /> 
+	</form>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+<script>
+  // Collapse mobile navbar after click
+  document.addEventListener('DOMContentLoaded', () => {
+    const navbar = document.getElementById('mainNavbar');
+    const links = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
+    links.forEach(l => l.addEventListener('click', () => {
+      if (window.innerWidth < 992) new bootstrap.Collapse(navbar, {toggle:false}).hide();
+    }));
+  });
+  
+  function saveApplyTraining(){
+	  $("#btnSubmitTraining").prop("disabled", true);
+	  const data = {
+		        name: $("#enq_name").val(),
+		        email: $("#email").val(),
+		        phone: $("#phone").val(),
+		        track: $("#track").val(),
+		        duration: $("#duration").val(),
+		        mode: $("#mode").val(),
+		        message: $("#message").val(),
+		        enqType: "TRAINING"
+		      };
+	  
+	  alert(data);
+
+		      $.ajax({
+		        type: "POST",
+		        url: contextPath + "/internship/apply",
+		        contentType: "application/json",
+		        data: JSON.stringify(data),
+
+		        success: function (resp) {
+		          showApplyMsg(
+		            "success",
+		            resp.message + " <b>Lead ID:</b> " + resp.leadId
+		          );
+		          document.getElementById("trainingForm").reset();
+		        },
+
+		        error: function () {
+		          showApplyMsg("error", "❌ Something went wrong. Please try again.");
+		          document.getElementById("trainingForm").reset();
+		        },
+
+		        complete: function () {
+		          $("#btnSubmitTraining").prop("disabled", false);
+		        }
+		      });
+  }
+  
+  
+  function showApplyMsg(type, text) {
+	    const box = $("#applyMsgBox");
+	    const cls = (type === "success") ? "alert-success" : "alert-danger";
+	    const icon = (type === "success") ? "fa-check-circle" : "fa-exclamation-triangle";
+
+	    box.html(`
+	      <div class="alert ${cls} alert-dismissible fade show" role="alert">
+	        <i class="fa ${icon} me-2"></i>
+	        ${text}
+	        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	      </div>
+	    `).show();
+
+	    document.getElementById("apply").scrollIntoView({behavior:"smooth"});
+	  }
+  
+  
+</script>
+</body>
+</html>

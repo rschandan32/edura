@@ -1,0 +1,509 @@
+/* =========================================================
+   HEADER / TOPBAR / NAV
+   ========================================================= */
+  /* Offset anchor jump because header is fixed */
+:root { --header-offset: 100px; }   /* adjust 90/100/110 as per your header height */
+
+section[id] {
+  scroll-margin-top: var(--header-offset);
+}
+
+/* specifically if internship is NOT a <section> tag */
+#internship {
+  scroll-margin-top: var(--header-offset);
+}
+   
+   
+   
+   
+.fixed-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050;
+}
+
+.topbar {
+  background: linear-gradient(90deg, #0a1930, #004aad);
+}
+
+.modern-navbar {
+  background: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  height: 85px;
+}
+
+.header-spacer {
+  height: 100px;
+}
+
+.job-alert {
+  background: linear-gradient(90deg, #ff4d4d, #ff9a00);
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 50px;
+  animation: pulse-glow 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-glow {
+  from { transform: scale(1); }
+  to   { transform: scale(1.1); }
+}
+
+.modern-navbar .nav-link {
+  color: #333 !important;
+  margin: 0 0.9rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  height: 75px;
+  display: flex;
+  align-items: center;
+  transition: 0.3s;
+}
+
+.modern-navbar .nav-link:hover,
+.modern-navbar .nav-link.active {
+  color: #ff0000 !important;
+}
+
+/* Bootstrap toggler icon override */
+.navbar-light .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0,0,0,0.85)' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+
+/* =========================================================
+   COMMON UTILITIES
+   ========================================================= */
+.text-gradient {
+  background: linear-gradient(90deg, #004aad, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-gradient {
+  background: linear-gradient(90deg, #004aad, #06b6d4);
+  color: #fff !important;
+  border: none;
+  border-radius: 50px;
+  transition: 0.3s ease;
+}
+
+.btn-gradient:hover {
+  opacity: 0.95;
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 74, 173, 0.35);
+}
+
+
+/* =========================================================
+   HERO CAROUSEL
+   ========================================================= */
+.hero-carousel,
+.hero-slide {
+  height: 100vh;
+  position: relative;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(0, 0, 0, 0.85), rgba(20, 0, 50, 0.6));
+  z-index: 1;
+}
+
+.red-overlay  { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(60, 0, 0, 0.6)); }
+.blue-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(0, 20, 60, 0.6)); }
+.dark-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(0, 0, 0, 0.8)); }
+.navy-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(10, 30, 60, 0.6)); }
+
+.hero-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.hero-img img {
+  max-height: 420px;
+}
+
+
+/* =========================================================
+   COURSE CARDS
+   ========================================================= */
+.course-item {
+  border: 1.5px solid #dee2e6;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.course-item:hover {
+  border-color: #0d6efd;
+}
+
+.icon-circle {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+
+/* =========================================================
+   INDUSTRY PROJECTS SECTION
+   ========================================================= */
+#industry-projects {
+  scroll-margin-top: 90px;
+}
+
+
+/* =========================================================
+   TRAINING SECTION
+   ========================================================= */
+#training {
+  scroll-margin-top: 90px;
+}
+
+.training-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  transition: 0.35s;
+}
+
+.training-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.08);
+}
+
+.training-card .img-box img {
+  height: 220px;
+  width: 100%;
+  object-fit: cover;
+  transition: 0.6s;
+}
+
+.training-card:hover img {
+  transform: scale(1.06);
+}
+
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.footer-section {
+  background: radial-gradient(circle at top left, #0a1930, #000814);
+  position: relative;
+}
+
+.footer-gradient {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 200%;
+  height: 100%;
+  background: radial-gradient(circle at 30% 30%, rgba(13, 110, 253, 0.25), transparent 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.social-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  color: #fff;
+  transition: 0.3s;
+}
+
+.social-btn:hover {
+  background: #0d6efd;
+  border-color: #0d6efd;
+  transform: translateY(-4px);
+  color: #fff !important;
+  box-shadow: 0 0 12px rgba(13, 110, 253, 0.7);
+}
+
+.footer-links li {
+  margin-bottom: 0.6rem;
+}
+
+.footer-links a:hover {
+  color: #fff !important;
+  text-shadow: 0 0 8px rgba(13, 202, 240, 0.8);
+}
+
+
+/* =========================================================
+   TEAM SECTION
+   ========================================================= */
+.team-card {
+  transition: 0.4s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 35px rgba(250, 191, 36, 0.25);
+}
+
+.team-img .overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 191, 36, 0.25);
+  opacity: 0;
+  transition: 0.4s ease;
+  border-radius: 50%;
+}
+
+.team-card:hover .overlay {
+  opacity: 1;
+}
+
+.social-links a:hover {
+  background: #facc15 !important;
+  color: #000 !important;
+  border-color: #facc15 !important;
+}
+
+
+/* =========================================================
+   ABOUT SECTION
+   ========================================================= */
+#about {
+  scroll-margin-top: 40px;
+}
+
+.full-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: 0.5s ease;
+}
+
+.full-img:hover {
+  transform: scale(1.04);
+  box-shadow: 0 15px 35px rgba(13, 110, 253, 0.25);
+}
+
+.card {
+  overflow: hidden;
+  transition: 0.4s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 50px rgba(13, 110, 253, 0.15);
+}
+
+.award-card {
+  transition: 0.4s;
+  border: 2px solid rgba(13, 110, 253, 0.1);
+}
+
+.award-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(13, 110, 253, 0.3);
+  box-shadow: 0 20px 40px rgba(13, 110, 253, 0.1);
+}
+
+.award-card .icon i {
+  font-size: 3rem;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+/* =========================================================
+   RESPONSIVE (CONSOLIDATED)
+   ========================================================= */
+@media (max-width: 992px) {
+  .modern-navbar .nav-link {
+    height: auto !important;
+    margin: 8px 0;
+    font-size: 1rem;
+  }
+
+  /* Industry Projects */
+  #industry-projects h2.display-4 { font-size: 2rem !important; }
+  #industry-projects h3.fs-3      { font-size: 1.35rem !important; }
+
+  #industry-projects img.img-fluid {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 260px !important;
+    object-fit: cover !important;
+    border-radius: 16px !important;
+  }
+
+  #industry-projects .col-md-6 { margin-bottom: 25px !important; }
+
+  #industry-projects p,
+  #industry-projects ul li {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+  }
+
+  #industry-projects .badge {
+    font-size: 0.9rem !important;
+    padding: 6px 12px !important;
+  }
+
+  #industry-projects .flex-md-row-reverse {
+    flex-direction: column-reverse !important;
+  }
+
+  #industry-projects .container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar .container-fluid {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .contact-info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .modern-navbar {
+    height: auto;
+    padding: 8px 0;
+  }
+
+  .header-spacer {
+    height: 220px !important;
+  }
+
+  /* Hero */
+  .hero-carousel,
+  .hero-slide {
+    height: auto !important;
+    padding: 70px 0 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    transform: none;
+    top: 0;
+    left: 0;
+    padding: 20px;
+  }
+
+  .hero-row {
+    flex-direction: column-reverse !important;
+    text-align: center;
+  }
+
+  .hero-img img {
+    max-height: 260px !important;
+    margin-top: 20px;
+  }
+
+  /* Global typography spacing (kept from your file) */
+  h2.display-5 {
+    font-size: 1.9rem !important;
+    line-height: 1.3 !important;
+    padding: 0 10px !important;
+  }
+
+  h3 { font-size: 1.5rem !important; }
+  h5 { font-size: 1.25rem !important; }
+
+  p.lead {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+    padding: 0 8px !important;
+  }
+
+  p.fw-semibold,
+  .fs-5 {
+    font-size: 1rem !important;
+  }
+
+  ul li {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 8px !important;
+  }
+
+  .card-body { padding: 1.2rem !important; }
+  .card { margin-bottom: 18px !important; }
+  .col-md-4, .col-md-6 { margin-bottom: 20px !important; }
+
+  .card-img-top,
+  .project-card img {
+    height: auto !important;
+    max-height: 260px !important;
+    width: 100% !important;
+    object-fit: cover !important;
+    border-radius: 14px !important;
+  }
+
+  section {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .btn-gradient {
+    font-size: 1rem !important;
+    padding: 10px 20px !important;
+    border-radius: 40px !important;
+  }
+
+  .badge {
+    font-size: 0.75rem !important;
+    padding: 6px 10px !important;
+  }
+
+  .flex-md-row-reverse {
+    flex-direction: column-reverse !important;
+  }
+
+  .icon-circle {
+    width: 55px !important;
+    height: 55px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-img img { max-height: 230px !important; }
+
+  #team h1 { font-size: 1.8rem; }
+  .team-card { padding: 1.5rem !important; }
+  .team-img { width: 130px !important; height: 130px !important; }
+  .team-card p { font-size: 0.85rem; }
+
+  #training h2 { font-size: 1.9rem; }
+  .training-card .img-box img { height: 180px; }
+
+  #industry-projects h2.display-4 { font-size: 1.7rem !important; }
+  #industry-projects .fs-5 { font-size: 0.95rem !important; }
+  #industry-projects img { max-height: 220px !important; }
+}
+
+@media (max-width: 480px) {
+  h2.display-5 { font-size: 1.6rem !important; }
+  h3 { font-size: 1.3rem !important; }
+  .project-card img { max-height: 220px !important; }
+
+  p.lead,
+  p.fw-semibold,
+  .fs-5 { font-size: 0.95rem !important; }
+
+  ul li { font-size: 0.95rem !important; }
+}

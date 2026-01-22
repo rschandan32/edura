@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${pageTitle} ?: 'Digital Signature Certificate (DSC) - Edura Consulting'">Digital Signature Certificate (DSC) - Edura Consulting</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Site CSS -->
+  <link rel="stylesheet" href="/edura/css/style.css">
+</head>
+<body>
+
+<!-- ====================== HEADER (same as index.html) ====================== -->
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/modals :: authModals"></div>
+<style>
+  .fixed-header { position: fixed; top:0; left:0; width:100%; z-index:1050; }
+  .topbar { background: linear-gradient(90deg, #0a1930, #004aad); }
+  .modern-navbar { background:#fff; border-top:1px solid rgba(0,0,0,0.05); height:85px; }
+  .header-spacer { height:130px; }
+  .text-gradient { background: linear-gradient(90deg, #4f46e5, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .btn-gradient { background: linear-gradient(90deg, #004aad, #06b6d4); color:#fff; border:none; }
+</style>
+
+<!-- ====================== HERO ====================== -->
+<section class="py-5" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="fw-bold display-5 mb-3">
+          Get your <span class="text-gradient">Digital Signature Certificate (DSC)</span>
+        </h1>
+        <p class="lead text-secondary">
+          Govt-approved DSC for e-Tendering, GST, ITR, MCA, PF, and secure digital signing. Fast processing, doorstep guidance, and compliance support.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="#apply" class="btn btn-gradient px-4 py-2 fw-bold"><i class="fa fa-file-signature me-2"></i> Apply Now</a>
+          <a href="#pricing" class="btn btn-outline-primary px-4 py-2 fw-bold"><i class="fa fa-tags me-2"></i> View Pricing</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="/edura/img/homepage/image20.jpg" class="img-fluid rounded-4 shadow" alt="Digital Signature Certificate">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== WHO NEEDS A DSC ====================== -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Who should <span class="text-gradient">apply?</span></h2>
+      <p class="text-secondary fs-5">Individuals and organizations that need legally valid digital signatures.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 rounded-4 shadow-sm h-100 bg-light">
+          <i class="fa-solid fa-user-shield fa-2x text-primary mb-3"></i>
+          <h6 class="fw-bold">Individuals</h6>
+          <p class="text-muted mb-0">ITR filing, GST, EPFO, e-Procurement logins, signing PDFs and forms.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 rounded-4 shadow-sm h-100 bg-light">
+          <i class="fa-solid fa-building-shield fa-2x text-success mb-3"></i>
+          <h6 class="fw-bold">Organizations</h6>
+          <p class="text-muted mb-0">e-Tenders, e-Auctions, MCA filings, invoice signing, vendor portals.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 rounded-4 shadow-sm h-100 bg-light">
+          <i class="fa-solid fa-landmark-flag fa-2x text-warning mb-3"></i>
+          <h6 class="fw-bold">Government/PSUs</h6>
+          <p class="text-muted mb-0">Official communications, secure approvals, inter-department workflows.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="p-4 rounded-4 shadow-sm h-100 bg-light">
+          <i class="fa-solid fa-briefcase fa-2x text-info mb-3"></i>
+          <h6 class="fw-bold">Professionals</h6>
+          <p class="text-muted mb-0">CA/CS/Lawyers for attestations, returns, and client documents.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== TYPES OF DSC ====================== -->
+<section class="py-5" style="background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">DSC <span class="text-gradient">Types & Uses</span></h2>
+      <p class="text-secondary fs-5">Choose the right class and token as per your use-case.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <i class="fa-solid fa-id-badge fa-2x text-primary mb-3"></i>
+            <h5 class="fw-bold mb-2">Class 3 – Individual</h5>
+            <p class="text-muted">For GST, ITR, income tax, e-procurement access, PF, and personal use.</p>
+            <ul class="text-muted mb-0">
+              <li>Validity: 1/2/3 Years</li>
+              <li>USB Crypto Token required</li>
+              <li>Paperless video verification</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <i class="fa-solid fa-building fa-2x text-success mb-3"></i>
+            <h5 class="fw-bold mb-2">Class 3 – Organization</h5>
+            <p class="text-muted">For Directors/Authorized Signatories to sign MCA/e-tenders/e-contracts.</p>
+            <ul class="text-muted mb-0">
+              <li>Validity: 1/2/3 Years</li>
+              <li>Authorisation letter/KYC needed</li>
+              <li>Multi-user issuance supported</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <i class="fa-solid fa-passport fa-2x text-warning mb-3"></i>
+            <h5 class="fw-bold mb-2">DGFT (Importer/Exporter)</h5>
+            <p class="text-muted">For DGFT portal transactions, license applications, and filings.</p>
+            <ul class="text-muted mb-0">
+              <li>IEC & Org proof required</li>
+              <li>Token-based signing</li>
+              <li>1/2/3 Year plans</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents Required -->
+    <div class="mt-5">
+      <h4 class="fw-bold mb-3"><i class="fa-solid fa-folder-open me-2 text-primary"></i> Documents Required</h4>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 border bg-white h-100">
+            <h6 class="fw-bold mb-2">For Individuals</h6>
+            <ul class="mb-0 text-muted">
+              <li>PAN Card, Aadhaar/Passport/Voter ID</li>
+              <li>Live photo & video verification</li>
+              <li>Mobile/email OTP verification</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 border bg-white h-100">
+            <h6 class="fw-bold mb-2">For Organizations</h6>
+            <ul class="mb-0 text-muted">
+              <li>PAN, Registration Certificate, GST (if applicable)</li>
+              <li>Authorisation Letter/Board Resolution</li>
+              <li>Signatory KYC (PAN + Aadhaar/Passport)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====================== PROCESS TIMELINE ====================== -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Simple <span class="text-gradient">4-Step Process</span></h2>
+      <p class="text-secondary fs-5">Typical processing time: 30–90 minutes after successful verification.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="text-center p-4 rounded-4 shadow-sm h-100 bg-light">
+          <div class="display-6 fw-bold text-primary">1</div>
+          <h6 class="mt-2">Fill Application</h6>
+          <p class="text-muted small mb-0">Choose type, validity, and provide KYC details.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center p-4 rounded-4 shadow-sm h-100 bg-light">
+          <div class="display-6 fw-bold text-primary">2</div>
+          <h6 class="mt-2">Verify</h6>
+          <p class="text-muted small mb-0">Mobile/Email OTP + quick video verification.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center p-4 rounded-4 shadow-sm h-100 bg-light">
+          <div class="display-6 fw-bold text-primary">3</div>
+          <h6 class="mt-2">Issue</h6>
+          <p class="text-muted small mb-0">DSC issued & mapped to your USB token.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center p-4 rounded-4 shadow-sm h-100 bg-light">
+          <div class="display-6 fw-bold text-primary">4</div>
+          <h6 class="mt-2">Install & Sign</h6>
+          <p class="text-muted small mb-0">Token driver + signing utility setup guidance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== PRICING ====================== -->
+<section id="pricing" class="py-5" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Transparent <span class="text-gradient">Pricing</span></h2>
+      <p class="text-secondary fs-5">Includes eKYC, issuance, and installation support. USB token billed as add-on (if not available).</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+          <div class="card-body p-4 text-center">
+            <h5 class="fw-bold mb-2">Class 3 – Individual</h5>
+            <p class="text-muted">GST/ITR/EPFO/Personal Signing</p>
+            <h3 class="fw-bold my-3" th:text="${priceClass3Individual ?: '₹1,199 / yr'}">₹1,199 / yr</h3>
+            <ul class="text-muted list-unstyled">
+              <li>1/2/3 year options</li>
+              <li>Paperless video KYC</li>
+              <li>Email/Phone support</li>
+            </ul>
+            <a href="#apply" class="btn btn-gradient mt-2 w-100">Apply</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 rounded-4 shadow h-100 position-relative">
+          <span class="badge bg-warning text-dark position-absolute top-0 start-50 translate-middle rounded-pill px-3 py-2 mt-2">Most Popular</span>
+          <div class="card-body p-4 text-center">
+            <h5 class="fw-bold mb-2">Class 3 – Organization</h5>
+            <p class="text-muted">MCA/e-Tenders/e-Contracts</p>
+            <h3 class="fw-bold my-3" th:text="${priceClass3Org ?: '₹1,699 / yr'}">₹1,699 / yr</h3>
+            <ul class="text-muted list-unstyled">
+              <li>Authorization support</li>
+              <li>Multi-user issuance</li>
+              <li>Priority processing</li>
+            </ul>
+            <a href="#apply" class="btn btn-gradient mt-2 w-100">Apply</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+          <div class="card-body p-4 text-center">
+            <h5 class="fw-bold mb-2">DGFT – IEC Use</h5>
+            <p class="text-muted">DGFT portal transactions</p>
+            <h3 class="fw-bold my-3" th:text="${priceDGFT ?: '₹1,499 / yr'}">₹1,499 / yr</h3>
+            <ul class="text-muted list-unstyled">
+              <li>IEC + Org proof</li>
+              <li>Quick issuance</li>
+              <li>Installation help</li>
+            </ul>
+            <a href="#apply" class="btn btn-gradient mt-2 w-100">Apply</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-muted mt-3 mb-0">
+      <i class="fa fa-usb me-1"></i> USB Crypto Token (add-on) — ePass/WatchData/ProxKey. 
+      <span class="fw-semibold">Shipping available.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ====================== APPLY FORM ====================== -->
+<section id="apply" class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Apply for <span class="text-gradient">DSC</span></h2>
+      <p class="text-secondary fs-5">Complete this request — we’ll call you back and guide you through eKYC & issuance.</p>
+    </div>
+
+    <form th:action="@{/dsc/apply}" method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-control" placeholder="Your name" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="tel" name="phone" class="form-control" placeholder="+91 XXXXXXXXXX" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">DSC Type</label>
+        <select name="dscType" class="form-select" required>
+          <option value="" disabled selected>Select type</option>
+          <option>Class 3 – Individual</option>
+          <option>Class 3 – Organization</option>
+          <option>DGFT</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Validity</label>
+        <select name="validity" class="form-select" required>
+          <option value="" disabled selected>Select validity</option>
+          <option>1 Year</option>
+          <option>2 Years</option>
+          <option>3 Years</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">USB Token</label>
+        <select name="tokenNeeded" class="form-select" required>
+          <option value="" disabled selected>Do you need a token?</option>
+          <option>Yes, include token</option>
+          <option>No, I already have a token</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Message / Notes</label>
+        <textarea name="message" rows="4" class="form-control" placeholder="Any specific portal/use-case or timeline?"></textarea>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-gradient px-4 py-2 fw-bold" type="submit">
+          <i class="fa fa-paper-plane me-2"></i> Submit Request
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ====================== FAQ ====================== -->
+<section class="py-5" style="background: linear-gradient(135deg, #f8fbff 0%, #eaf3ff 100%);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Frequently Asked <span class="text-gradient">Questions</span></h2>
+    </div>
+
+    <div class="accordion rounded-4 shadow-sm" id="faqDSC">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="q1">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#a1">How long does it take?</button>
+        </h2>
+        <div id="a1" class="accordion-collapse collapse show" data-bs-parent="#faqDSC">
+          <div class="accordion-body">
+            Usually 30–90 minutes after successful eKYC and payment. Organization cases may take longer due to document checks.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="q2">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a2">Can I renew an expired DSC?</button>
+        </h2>
+        <div id="a2" class="accordion-collapse collapse" data-bs-parent="#faqDSC">
+          <div class="accordion-body">
+            Yes. Renewal follows a similar eKYC flow. If your token is fine, we can reuse it; else you can opt for a new token.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="q3">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#a3">Do you ship USB tokens?</button>
+        </h2>
+        <div id="a3" class="accordion-collapse collapse" data-bs-parent="#faqDSC">
+          <div class="accordion-body">
+            Yes, across India. We provide installation guidance for drivers and signing utilities (Windows/Mac where supported).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== FOOTER (compact) ====================== -->
+<footer class="text-center py-4 bg-dark text-white">
+  <p class="mb-0">© 2025 <span class="fw-semibold">Edura Consulting</span>. All Rights Reserved.</p>
+</footer>
+
+<!-- Optional: Signin/Signup Modals (reuse from index if needed) -->
+<div class="modal fade" id="signinModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Sign In</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Sign In</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+<div class="modal fade" id="signupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Join Edura</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <form>
+        <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" required></div>
+        <button class="btn btn-gradient w-100" type="submit">Create Account</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+	<form id="myForm" action="home" method="post">
+		<input type="hidden" name="token" id="tokenInput" value="" />
+		<input type="hidden" name="roleId" id="roleId" value="" /> 
+	</form>
+
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+<script>
+  // Collapse mobile navbar after clicking a link
+  document.addEventListener('DOMContentLoaded', () => {
+    const navbar = document.getElementById('mainNavbar');
+    const links = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
+    links.forEach(link => link.addEventListener('click', () => {
+      if (window.innerWidth < 992) {
+        const bsCollapse = new bootstrap.Collapse(navbar, { toggle: false });
+        bsCollapse.hide();
+      }
+    }));
+  });
+</script>
+</body>
+</html>

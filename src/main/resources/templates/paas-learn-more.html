@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Learn More - Edura Consulting</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/edura/css/style.css">
+
+    <script>
+        var contextPath = '/edura';
+    </script>
+</head>
+
+<body>
+
+<!-- ========================= 🌐 HEADER (Copied from index.html) ========================= -->
+
+<div th:replace="fragments/header :: siteHeader"></div>
+<div th:replace="fragments/modals :: authModals"></div>
+
+<!-- Spacer under fixed header -->
+<div class="header-spacer"></div>
+
+<style>
+.fixed-header { position: fixed; top: 0; width: 100%; z-index: 1050; }
+.topbar { background: linear-gradient(90deg, #0a1930, #004aad); }
+.header-spacer { height: 130px; }
+.modern-navbar .nav-link:hover { color: #ff0000!important; }
+</style>
+
+<!-- ========================= ✨ PAGE CONTENT ========================= -->
+<div class="container py-5">
+    <h1 class="fw-bold mb-4 text-primary">Learn More About Our Programs</h1>
+
+    <p class="lead">
+        Welcome to Edura Consulting’s advanced information section.  
+        Here you can explore detailed insights about our programs, internships, 
+        skill development modules, and placement support services.
+    </p>
+
+    <hr class="my-4">
+
+    <h3 class="fw-bold mt-4">📘 What You Will Learn</h3>
+    <ul class="fs-5">
+        <li>Complete overview of our job-oriented training</li>
+        <li>Details about internship pathways</li>
+        <li>Live project benefits</li>
+        <li>Placement assistance process</li>
+        <li>Certification programs</li>
+    </ul>
+
+    <h3 class="fw-bold mt-5">🚀 Why Choose Edura?</h3>
+    <p class="fs-5">
+        Our programs are backed by industry mentors, live labs, hands-on projects, and 100% placement guidance.
+        We ensure your journey from learning to employment is smooth and successful.
+    </p>
+
+</div>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="text-center py-4 bg-dark text-white mt-5">
+    <p class="mb-0">© 2025 Edura Consulting. All Rights Reserved.</p>
+</footer>
+
+
+
+	<form id="myForm" action="home" method="post">
+		<input type="hidden" name="token" id="tokenInput" value="" />
+		<input type="hidden" name="roleId" id="roleId" value="" /> 
+	</form>
+
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+    
+    
+    
+</body>
+</html>
